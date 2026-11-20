@@ -9,4 +9,4 @@ http:
     {{ backrest_name }}:
       loadBalancer:
         servers:
-          - url: "http://host.containers.internal:{{ (backrest_env_defaults | combine(backrest_env, recursive=True)).BACKREST_PORT | ansible.builtin.split(':') | last }}"
+          - url: "http://{{ _backrest_traefik_network_info.networks[0].subnets[0].gateway }}:{{ (backrest_env_defaults | combine(backrest_env, recursive=True)).BACKREST_PORT | ansible.builtin.split(':') | last }}"

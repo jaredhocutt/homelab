@@ -100,6 +100,16 @@
       become: true
       register: _backrest_traefik_dynamic_volume_info
 
+    # Traefik reaches backrest on the host through its own network's gateway.
+    # Not host.containers.internal: Podman resolves that to the gateway of any
+    # one of Traefik's networks, usually an internal proxy network, whose
+    # bridge firewalld doesn't trust.
+    - name: Get traefik network info
+      containers.podman.podman_network_info:
+        name: "{{ traefik_name | default('traefik') }}"
+      become: true
+      register: _backrest_traefik_network_info
+
     - name: Create traefik dynamic config file for backrest
       ansible.builtin.template:
         src: traefik.yaml.j2
