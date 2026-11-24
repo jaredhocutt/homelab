@@ -3,4 +3,10 @@
 
 podman_enable_socket: false
 
+# Podman's subnet pool, allowed to query DNS on the host (see tasks/main.yml).
+# Rich rules aren't pruned, so empty only stops managing the rule and changing
+# the range leaves the old one; remove those with
+# firewall-cmd --permanent --remove-rich-rule.
+podman_firewalld_dns_source: 10.89.0.0/16
+
 podman_registries: []

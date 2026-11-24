@@ -57,6 +57,38 @@
     enabled: true
   become: true
 
+# Containers on an internal network (e.g. Traefik's proxy networks) query
+# aardvark-dns on that network's gateway. netavark only trusts non-internal
+# networks in firewalld, so the default zone rejects those queries unless this
+# rule allows them. Skipped when firewalld isn't running.
+- name: Gather service facts
+  ansible.builtin.service_facts:
+
+- name: Get the default firewalld zone
+  ansible.builtin.command: firewall-cmd --get-default-zone
+  register: _podman_firewalld_zone
+  changed_when: false
+  check_mode: false
+  become: true
+  when: _podman_firewalld_running
+
+- name: Allow DNS from containers to aardvark-dns
+  ansible.posix.firewalld:
+    zone: "{{ _podman_firewalld_zone.stdout }}"
+    rich_rule: >-
+      rule family="ipv4" source address="{{ podman_firewalld_dns_source }}"
+      port port="53" protocol="{{ item }}" accept
+    permanent: true
+    immediate: true
+    state: enabled
+  become: true
+  loop:
+    - udp
+    - tcp
+  when:
+    - _podman_firewalld_running
+    - podman_firewalld_dns_source | length > 0
+
 - name: Install podman image prune service and timer
   ansible.builtin.copy:
     src: "{{ item }}"

@@ -1,2 +1,4 @@
 ---
 # vars file for jaredhocutt.homelab.podman
+
+_podman_firewalld_running: "{{ (ansible_facts.services['firewalld.service'] | default({})).state | default('') == 'running' }}"

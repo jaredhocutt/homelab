@@ -5,6 +5,9 @@
     name: "{{ traefik_attach_network }}"
     driver: bridge
     disable_dns: false
+    # Internal so Podman forwards traefik's published ports and routes its
+    # outbound traffic only through the traefik network. DNS to an internal
+    # network's gateway needs the podman role's firewalld rule for container DNS.
     internal: true
     opt:
       isolate: "true"

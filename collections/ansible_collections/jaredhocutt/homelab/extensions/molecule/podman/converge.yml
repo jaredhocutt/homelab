@@ -1,0 +1,22 @@
+---
+- name: Converge
+  hosts: all
+  gather_facts: false
+  tasks:
+    # prepare.yml already ran the role without firewalld, which covers the
+    # skipped path; start it here so the DNS rule is applied.
+    - name: Install firewalld
+      ansible.builtin.dnf:
+        name: firewalld
+        state: present
+      become: true
+
+    - name: Start firewalld
+      ansible.builtin.systemd:
+        name: firewalld.service
+        state: started
+      become: true
+
+    - name: Include podman role
+      ansible.builtin.include_role:
+        name: jaredhocutt.homelab.podman

@@ -1,0 +1,21 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Get the default zone's permanent and runtime rich rules
+      ansible.builtin.command: firewall-cmd {{ item }}
+      register: rich_rules
+      changed_when: false
+      become: true
+      loop:
+        - --permanent --list-rich-rules
+        - --list-rich-rules
+
+    - name: Assert the zone allows DNS from the container subnet pool, permanently and at runtime
+      ansible.builtin.assert:
+        that:
+          - item.0.stdout_lines | select('search', 'source address="10.89.0.0/16" port port="53" protocol="' ~ item.1 ~ '" accept') | list | length == 1
+      loop: "{{ rich_rules.results | product(['udp', 'tcp']) | list }}"
+      loop_control:
+        label: "{{ item.0.item }} {{ item.1 }}"
