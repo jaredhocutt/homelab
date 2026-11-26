@@ -2,17 +2,5 @@
 
 ansible_user: ansible
 
-global_volume_download: download
-global_volume_download_options: {}
-
-global_volume_media: media
-global_volume_media_options_device: "{{ lookup('jaredhocutt.homelab.bws', 'global_storage_host') }}:/mnt/data/media"
-global_volume_media_options_type: nfs
-global_volume_media_options_options: soft,nfsvers=3
-global_volume_media_options:
-  - Device={{ global_volume_media_options_device }}
-  - Type={{ global_volume_media_options_type }}
-  - Options={{ global_volume_media_options_options }}
-
 global_media_uid: "{{ lookup('jaredhocutt.homelab.bws', 'global_media_uid') }}"
 global_media_gid: "{{ lookup('jaredhocutt.homelab.bws', 'global_media_gid') }}"
