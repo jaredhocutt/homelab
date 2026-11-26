@@ -47,6 +47,7 @@
   become: true
   loop: "{{ server_setup_firewalld_services_combined | dict2items | selectattr('value') | map(attribute='key') | list }}"
 
+# Skips the services app roles own through tasks/firewalld_service.yml
 - name: Remove services that aren't allowed
   ansible.posix.firewalld:
     zone: "{{ _server_setup_firewalld_zone.stdout }}"
@@ -57,7 +58,8 @@
   become: true
   loop: >-
     {{ _server_setup_firewalld_current.results[0].stdout.split()
-    | difference(server_setup_firewalld_services_combined | dict2items | selectattr('value') | map(attribute='key') | list) }}
+    | difference(server_setup_firewalld_services_combined | dict2items | selectattr('value') | map(attribute='key') | list)
+    | reject('match', server_setup_firewalld_role_service_prefix) | list }}
 
 - name: Allow ports
   ansible.posix.firewalld:

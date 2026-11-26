@@ -1,0 +1,10 @@
+---
+# handlers file for jaredhocutt.homelab.plex
+
+- name: Restart {{ plex_name }}
+  ansible.builtin.systemd:
+    name: "{{ plex_name }}.service"
+    state: restarted
+    enabled: true
+    daemon_reload: true
+  become: true

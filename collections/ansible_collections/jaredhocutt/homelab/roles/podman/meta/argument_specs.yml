@@ -1,0 +1,17 @@
+---
+# Only the entry points other roles call are specified here; main is not
+# validated.
+argument_specs:
+  destroy_volumes:
+    short_description: Destroy an app's volumes unless another role still uses them
+    description:
+      - Stops each volume's service, destroys the volume and removes its quadlet file.
+      - Skips any volume that another quadlet or container still references.
+      - Called from an app role's destroy.yml with include_role and tasks_from, after its containers are destroyed and their quadlet files removed.
+      - The caller reloads systemd afterwards.
+    options:
+      podman_destroy_volumes:
+        type: list
+        elements: str
+        required: true
+        description: Volume names, normally C(<role>_volumes_combined | map(attribute='name')).

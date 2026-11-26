@@ -30,6 +30,18 @@
           - firewalld_state.results[2].stdout.split() == ['9898/tcp']
           - firewalld_state.results[3].stdout.split() == ['9898/tcp']
 
+    # The rerun below prunes the zone, which must leave this service alone
+    - name: Open a role-owned firewalld service
+      ansible.builtin.include_role:
+        name: jaredhocutt.homelab.server_setup
+        tasks_from: firewalld_service
+      vars:
+        server_setup_firewalld_service_name: molecule
+        server_setup_firewalld_service_includes:
+          - plex
+        server_setup_firewalld_service_ports:
+          - 9899/udp
+
     - name: Get cockpit.socket status
       ansible.builtin.systemd:
         name: cockpit.socket
@@ -78,6 +90,41 @@
         server_setup_dnf_automatic: false
         server_setup_fail2ban: false
         server_setup_cockpit: false
+
+    - name: Get the zone's services and the role-owned service's definition
+      ansible.builtin.command: firewall-cmd {{ item }}
+      register: role_service_state
+      changed_when: false
+      become: true
+      loop:
+        - --permanent --list-services
+        - --list-services
+        - --permanent --info-service=homelab-molecule
+
+    - name: Assert the prune kept the role-owned service with its include and port
+      ansible.builtin.assert:
+        that:
+          - "'homelab-molecule' in role_service_state.results[0].stdout.split()"
+          - "'homelab-molecule' in role_service_state.results[1].stdout.split()"
+          - "role_service_state.results[2].stdout is search('includes: plex')"
+          - "role_service_state.results[2].stdout is search('ports: 9899/udp')"
+
+    - name: Remove the role-owned firewalld service
+      ansible.builtin.include_role:
+        name: jaredhocutt.homelab.server_setup
+        tasks_from: firewalld_service_remove
+      vars:
+        server_setup_firewalld_service_name: molecule
+
+    - name: Get the zone's permanent services after the removal
+      ansible.builtin.command: firewall-cmd --permanent --list-services
+      register: role_service_removed
+      changed_when: false
+      become: true
+
+    - name: Assert the role-owned service is gone
+      ansible.builtin.assert:
+        that: "'homelab-molecule' not in role_service_removed.stdout.split()"
 
     # package_facts can't detect a package manager in the test image
     - name: Query the features' packages

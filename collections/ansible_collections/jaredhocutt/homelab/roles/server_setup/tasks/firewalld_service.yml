@@ -1,0 +1,60 @@
+---
+
+# Called by app roles that listen on the host network. The service's name
+# carries the role-service prefix, which the prune in firewalld.yml skips, so
+# the app role owns it and removes it with firewalld_service_remove.
+
+- name: Gather service facts
+  ansible.builtin.service_facts:
+
+- name: Open firewalld service {{ _server_setup_firewalld_service }}
+  when: _server_setup_firewalld_running
+  block:
+    - name: Get the available firewalld services
+      ansible.builtin.command: firewall-cmd --get-services
+      register: _server_setup_firewalld_available
+      changed_when: false
+      check_mode: false
+      become: true
+
+    # An include of a missing service would make the firewalld reload fail
+    - name: Assert the included services exist
+      ansible.builtin.assert:
+        that: server_setup_firewalld_service_includes | difference(_server_setup_firewalld_available.stdout.split()) | length == 0
+        fail_msg: >-
+          firewalld has no service named
+          {{ server_setup_firewalld_service_includes | difference(_server_setup_firewalld_available.stdout.split()) | join(', ') }}
+        quiet: true
+
+    - name: Write firewalld service {{ _server_setup_firewalld_service }}
+      ansible.builtin.template:
+        src: firewalld-service.xml.j2
+        dest: /etc/firewalld/services/{{ _server_setup_firewalld_service }}.xml
+        owner: root
+        group: root
+        mode: "0644"
+      become: true
+      register: _server_setup_firewalld_service_file
+
+    # firewalld only reads service files at startup and on reload
+    - name: Reload firewalld
+      ansible.builtin.command: firewall-cmd --reload
+      changed_when: true
+      become: true
+      when: _server_setup_firewalld_service_file.changed  # noqa: no-handler
+
+    - name: Get the default zone
+      ansible.builtin.command: firewall-cmd --get-default-zone
+      register: _server_setup_firewalld_zone
+      changed_when: false
+      check_mode: false
+      become: true
+
+    - name: Allow firewalld service {{ _server_setup_firewalld_service }}
+      ansible.posix.firewalld:
+        zone: "{{ _server_setup_firewalld_zone.stdout }}"
+        service: "{{ _server_setup_firewalld_service }}"
+        permanent: true
+        immediate: true
+        state: enabled
+      become: true

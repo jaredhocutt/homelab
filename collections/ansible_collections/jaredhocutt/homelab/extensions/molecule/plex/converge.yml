@@ -1,0 +1,38 @@
+---
+- name: Converge
+  hosts: all
+  gather_facts: false
+  vars:
+    # Local stand-ins for the NFS volumes the inventory mounts
+    plex_volumes:
+      - name: molecule-media-library
+      - name: molecule-media-plex
+      # Rendered but never started (molecule can't mount NFS); verify.yml
+      # checks it matches the tested NFS unit format
+      - name: molecule-nfs
+        options:
+          - Device=192.0.2.10:/mnt/data/media/plex
+          - Type=nfs
+          - Copy=false
+          - PodmanArgs=--uid=65534 --gid=65534
+          - Options=nfsvers=4.2,hard
+    plex_container_volumes:
+      - molecule-media-library.volume:/library:ro
+      - molecule-media-plex.volume:/optimized
+  tasks:
+    # So the role opens its firewalld service; verify.yml checks it
+    - name: Install firewalld
+      ansible.builtin.dnf:
+        name: firewalld
+        state: present
+      become: true
+
+    - name: Start firewalld
+      ansible.builtin.systemd:
+        name: firewalld.service
+        state: started
+      become: true
+
+    - name: Include plex role
+      ansible.builtin.include_role:
+        name: jaredhocutt.homelab.plex

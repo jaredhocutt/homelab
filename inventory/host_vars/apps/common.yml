@@ -4,3 +4,35 @@
 common_traefik_domain: "{{ lookup('jaredhocutt.homelab.bws', 'apps_common_traefik_domain') }}"
 
 shared_volume_download_books: download-books
+
+shared_volume_media_storage_host: "{{ lookup('jaredhocutt.homelab.bws', 'apps_common_storage_host') }}"
+
+# Every NFS volume needs Copy=false and PodmanArgs=--uid=65534 --gid=65534
+# (tested on apps against the new server). Without an explicit owner, Podman
+# reads the volume root as host root on first use, which TrueNAS squashes, so
+# the container fails with "reading contents of volume ... permission denied".
+# Don't use User=/Group= here: Quadlet turns them into uid=/gid= mount options,
+# which NFS rejects. Use hard, not soft. Changing these lines doesn't change an
+# existing Podman volume; remove the volume so Quadlet recreates it.
+
+shared_volume_media_library: media-library
+shared_volume_media_library_options_device: "{{ shared_volume_media_storage_host }}:/mnt/data/media/library"
+shared_volume_media_library_options_type: nfs
+shared_volume_media_library_options_options: nfsvers=4.2,hard,ro
+shared_volume_media_library_options:
+  - Device={{ shared_volume_media_library_options_device }}
+  - Type={{ shared_volume_media_library_options_type }}
+  - Copy=false
+  - PodmanArgs=--uid=65534 --gid=65534
+  - Options={{ shared_volume_media_library_options_options }}
+
+shared_volume_media_plex: media-plex
+shared_volume_media_plex_options_device: "{{ shared_volume_media_storage_host }}:/mnt/data/media/plex"
+shared_volume_media_plex_options_type: nfs
+shared_volume_media_plex_options_options: nfsvers=4.2,hard
+shared_volume_media_plex_options:
+  - Device={{ shared_volume_media_plex_options_device }}
+  - Type={{ shared_volume_media_plex_options_type }}
+  - Copy=false
+  - PodmanArgs=--uid=65534 --gid=65534
+  - Options={{ shared_volume_media_plex_options_options }}

@@ -1,0 +1,54 @@
+---
+
+- name: Stop services
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    state: stopped
+  become: true
+  failed_when: false
+  loop:
+    - "{{ plex_name }}.service"
+
+- name: Destroy containers
+  containers.podman.podman_container:
+    name: "{{ item }}"
+    state: absent
+  become: true
+  loop:
+    - "{{ plex_name }}"
+
+- name: Destroy secrets
+  containers.podman.podman_secret:
+    name: "{{ item.key }}"
+    state: absent
+  become: true
+  no_log: true
+  loop: "{{ plex_secrets_combined | dict2items }}"
+
+- name: Cleanup container quadlet files
+  ansible.builtin.file:
+    path: /etc/containers/systemd/{{ item }}
+    state: absent
+  become: true
+  loop:
+    - "{{ plex_name }}.container"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ plex_volumes_combined | map(attribute='name') | list }}"
+
+- name: Remove plex from firewalld
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.server_setup
+    tasks_from: firewalld_service_remove
+  vars:
+    server_setup_firewalld_service_name: "{{ plex_name }}"
+  when: plex_firewalld_enable
+
+- name: Reload systemd daemon
+  ansible.builtin.systemd:
+    daemon_reload: true
+  become: true

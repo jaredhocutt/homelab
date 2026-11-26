@@ -11,7 +11,7 @@ from ansible.utils.display import Display
 display = Display()
 
 CONTAINER_DICT_MERGE_TYPES = ["env", "labels",]
-CONTAINER_LIST_MERGE_TYPES = ("secrets", "quadlet_options")
+CONTAINER_LIST_MERGE_TYPES = ("secrets", "volumes", "quadlet_options")
 
 
 class LookupModule(LookupBase):

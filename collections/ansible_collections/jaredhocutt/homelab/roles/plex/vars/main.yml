@@ -1,0 +1,57 @@
+---
+# vars file for jaredhocutt.homelab.plex
+
+###############################################################################
+# Environment
+###############################################################################
+
+# s6-overlay v2 gives Plex 3s to stop and 3s more before it kills everything,
+# too little to close a large database; the stop_timeout on the container
+# covers both
+plex_container_env_defaults:
+  S6_SERVICES_GRACETIME: "60000"
+  S6_KILL_GRACETIME: "10000"
+
+###############################################################################
+# Secrets
+###############################################################################
+
+plex_secrets_defaults: {}
+
+plex_secrets_combined: >-
+  {{ plex_secrets_defaults
+  | combine(plex_secrets, recursive=True) }}
+
+plex_container_secrets_defaults: []
+
+###############################################################################
+# Volumes
+###############################################################################
+
+plex_volumes_defaults:
+  - name: "{{ plex_volume_config }}"
+    options: "{{ plex_volume_config_options | default(omit) }}"
+
+plex_volumes_combined: >-
+  {{ plex_volumes_defaults
+  + plex_volumes }}
+
+plex_container_volumes_defaults:
+  - "{{ plex_volume_config }}.volume:/config"
+
+###############################################################################
+# Container Labels
+###############################################################################
+
+plex_container_labels_defaults: {}
+
+###############################################################################
+# Quadlet Options
+###############################################################################
+
+# Longer than the container's stop_timeout, so podman stops Plex before
+# systemd gives up on the unit
+plex_container_quadlet_options_defaults:
+  - |
+    [Service]
+    TimeoutStopSec=120

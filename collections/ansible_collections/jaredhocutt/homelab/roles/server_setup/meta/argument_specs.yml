@@ -1,0 +1,34 @@
+---
+# Only the entry points other roles call are specified here; main is not
+# validated.
+argument_specs:
+  firewalld_service:
+    short_description: Open firewalld for an app role
+    description:
+      - Writes a firewalld service named homelab-<name> and allows it in the default zone.
+      - The prune in firewalld.yml skips the homelab- prefix, so the app role owns the service.
+      - Called by app roles with include_role and tasks_from. Does nothing when firewalld isn't running.
+    options:
+      server_setup_firewalld_service_name:
+        type: str
+        required: true
+        description: Name of the app, normally the app role's <role>_name. The firewalld service is homelab-<name>.
+      server_setup_firewalld_service_includes:
+        type: list
+        elements: str
+        default: []
+        description: firewalld's predefined services to include, e.g. plex.
+      server_setup_firewalld_service_ports:
+        type: list
+        elements: str
+        default: []
+        description: Extra ports as port/protocol, e.g. 32400/tcp or 32410-32414/udp.
+  firewalld_service_remove:
+    short_description: Close firewalld for an app role
+    description:
+      - Reverses firewalld_service. Called from an app role's destroy.yml.
+    options:
+      server_setup_firewalld_service_name:
+        type: str
+        required: true
+        description: Name of the app, normally the app role's <role>_name.

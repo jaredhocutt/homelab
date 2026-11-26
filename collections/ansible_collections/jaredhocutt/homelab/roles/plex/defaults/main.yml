@@ -1,0 +1,31 @@
+---
+# defaults file for jaredhocutt.homelab.plex
+
+plex_name: plex
+
+plex_image: docker.io/plexinc/pms-docker
+plex_image_tag: latest
+
+plex_volume_config: "{{ plex_name }}-config"
+
+# Host networking, so firewalld opens Plex instead of Traefik routing to it
+plex_firewalld_enable: true
+plex_firewalld_services:
+  - plex
+plex_firewalld_ports: []
+
+plex_secrets: {}
+plex_volumes: []
+
+plex_container_env: {}
+plex_container_secrets: []
+plex_container_volumes: []
+plex_container_labels: {}
+plex_container_quadlet_options: []
+
+# Transcoder temp files stay in memory; tmpfs only uses what's written to it
+plex_transcode_tmpfs_size: 16g
+
+plex_hardware_transcoding: false
+plex_hardware_transcoding_devices:
+  - /dev/dri:/dev/dri

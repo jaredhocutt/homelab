@@ -16,6 +16,13 @@ server_setup_firewalld_services_combined: >-
 
 server_setup_firewalld_ports_defaults: {}
 
+# Zone services with this prefix belong to app roles (tasks/firewalld_service.yml),
+# so the prune in tasks/firewalld.yml leaves them alone
+server_setup_firewalld_role_service_prefix: homelab-
+
+_server_setup_firewalld_service: "{{ server_setup_firewalld_role_service_prefix }}{{ server_setup_firewalld_service_name }}"
+_server_setup_firewalld_running: "{{ (ansible_facts.services['firewalld.service'] | default({})).state | default('') == 'running' }}"
+
 server_setup_firewalld_ports_combined: >-
   {{ server_setup_firewalld_ports_defaults
   | combine(server_setup_firewalld_ports) }}

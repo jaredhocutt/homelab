@@ -1,0 +1,43 @@
+---
+
+- name: Gather service facts
+  ansible.builtin.service_facts:
+
+- name: Remove firewalld service {{ _server_setup_firewalld_service }}
+  when: _server_setup_firewalld_running
+  block:
+    - name: Stat firewalld service {{ _server_setup_firewalld_service }}
+      ansible.builtin.stat:
+        path: /etc/firewalld/services/{{ _server_setup_firewalld_service }}.xml
+      register: _server_setup_firewalld_service_stat
+
+    - name: Get the default zone
+      ansible.builtin.command: firewall-cmd --get-default-zone
+      register: _server_setup_firewalld_zone
+      changed_when: false
+      check_mode: false
+      become: true
+
+    # firewalld rejects an unknown service, so only when the file exists
+    - name: Disallow firewalld service {{ _server_setup_firewalld_service }}
+      ansible.posix.firewalld:
+        zone: "{{ _server_setup_firewalld_zone.stdout }}"
+        service: "{{ _server_setup_firewalld_service }}"
+        permanent: true
+        immediate: true
+        state: disabled
+      become: true
+      when: _server_setup_firewalld_service_stat.stat.exists
+
+    - name: Delete firewalld service {{ _server_setup_firewalld_service }}
+      ansible.builtin.file:
+        path: /etc/firewalld/services/{{ _server_setup_firewalld_service }}.xml
+        state: absent
+      become: true
+      register: _server_setup_firewalld_service_file
+
+    - name: Reload firewalld
+      ansible.builtin.command: firewall-cmd --reload
+      changed_when: true
+      become: true
+      when: _server_setup_firewalld_service_file.changed  # noqa: no-handler

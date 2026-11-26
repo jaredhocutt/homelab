@@ -19,6 +19,10 @@ server_setup_sshd_hardening: true
 server_setup_firewalld_services: {}
 server_setup_firewalld_ports: {}
 
+# Arguments of the firewalld_service entry point (meta/argument_specs.yml)
+server_setup_firewalld_service_includes: []
+server_setup_firewalld_service_ports: []
+
 server_setup_cockpit_packages:
   - cockpit
   - cockpit-files

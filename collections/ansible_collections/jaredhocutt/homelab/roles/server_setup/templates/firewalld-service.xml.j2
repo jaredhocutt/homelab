@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- {{ ansible_managed }} -->
+<service>
+  <short>{{ _server_setup_firewalld_service }}</short>
+  <description>Opened by the jaredhocutt.homelab {{ server_setup_firewalld_service_name }} role.</description>
+{% for service in server_setup_firewalld_service_includes %}
+  <include service="{{ service }}"/>
+{% endfor %}
+{% for port in server_setup_firewalld_service_ports %}
+  <port protocol="{{ port.split('/')[1] }}" port="{{ port.split('/')[0] }}"/>
+{% endfor %}
+</service>

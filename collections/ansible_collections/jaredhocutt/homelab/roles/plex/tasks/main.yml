@@ -1,0 +1,74 @@
+---
+# tasks file for jaredhocutt.homelab.plex
+
+- name: Pull container images
+  containers.podman.podman_image:
+    name: "{{ item.image }}:{{ item.image_tag }}"
+    state: present
+  become: true
+  loop:
+    - image: "{{ plex_image }}"
+      image_tag: "{{ plex_image_tag }}"
+
+- name: Allow plex through firewalld
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.server_setup
+    tasks_from: firewalld_service
+  vars:
+    server_setup_firewalld_service_name: "{{ plex_name }}"
+    server_setup_firewalld_service_includes: "{{ plex_firewalld_services }}"
+    server_setup_firewalld_service_ports: "{{ plex_firewalld_ports }}"
+  when: plex_firewalld_enable
+
+- name: Create volumes
+  containers.podman.podman_volume:
+    name: "{{ item.name }}"
+    quadlet_options: "{{ item.options | default(omit) }}"
+    quadlet_file_mode: "0600"
+    state: quadlet
+  become: true
+  loop: "{{ plex_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Create secrets
+  containers.podman.podman_secret:
+    name: "{{ item.key }}"
+    data: "{{ item.value }}"
+    state: present
+  become: true
+  no_log: true
+  loop: "{{ plex_secrets_combined | dict2items }}"
+
+- name: Create plex container
+  containers.podman.podman_container:
+    name: "{{ plex_name }}"
+    image: "{{ plex_image }}:{{ plex_image_tag }}"
+    network: host
+    env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
+    secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
+    # Plex listens only above 1024
+    cap_drop:
+      - NET_BIND_SERVICE
+    device: "{{ plex_hardware_transcoding | ternary(plex_hardware_transcoding_devices, omit) }}"
+    stop_timeout: 90
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
+    tmpfs:
+      /transcode: size={{ plex_transcode_tmpfs_size }}
+    healthcheck_interval: 30s
+    healthcheck_retries: 5
+    # Long enough for the database migration after a Plex upgrade, which kill
+    # would otherwise interrupt
+    healthcheck_start_period: 600s
+    healthcheck_timeout: 10s
+    healthcheck: CMD-SHELL /healthcheck.sh || exit 1
+    healthcheck_failure_action: kill
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
+    quadlet_file_mode: "0600"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
+    state: quadlet
+  notify: Restart {{ plex_name }}
+  become: true
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers

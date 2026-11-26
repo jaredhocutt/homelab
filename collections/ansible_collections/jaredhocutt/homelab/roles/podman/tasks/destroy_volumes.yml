@@ -1,0 +1,68 @@
+---
+
+# Called from an app role's destroy.yml after its containers are destroyed and
+# their quadlet files removed, so any reference still left belongs to another
+# role. A volume shared with another role is skipped, because stopping its
+# -volume.service would also stop every container that Requires= it.
+
+- name: Find quadlets that still reference each volume
+  ansible.builtin.command:
+    argv:
+      - grep
+      - --recursive
+      - --files-with-matches
+      - --extended-regexp
+      - ^(Volume=|Mount=.*source=){{ item | regex_escape }}\.volume([:,]|$)
+      - /etc/containers/systemd
+  register: _podman_destroy_volumes_quadlets
+  changed_when: false
+  failed_when: _podman_destroy_volumes_quadlets.rc > 1
+  become: true
+  loop: "{{ podman_destroy_volumes }}"
+
+- name: Find containers that still use each volume
+  ansible.builtin.command:
+    argv:
+      - podman
+      - ps
+      - --all
+      - --quiet
+      - --filter
+      - "volume={{ item }}"
+  register: _podman_destroy_volumes_containers
+  changed_when: false
+  become: true
+  loop: "{{ podman_destroy_volumes }}"
+
+- name: Find shared volumes
+  ansible.builtin.set_fact:
+    _podman_destroy_volumes_shared: >-
+      {{ (_podman_destroy_volumes_quadlets.results + _podman_destroy_volumes_containers.results)
+      | selectattr('stdout') | map(attribute='item') | unique }}
+
+- name: Report shared volumes that are kept
+  ansible.builtin.debug:
+    msg: "Keeping volumes still used by another role: {{ _podman_destroy_volumes_shared | join(', ') }}"
+  when: _podman_destroy_volumes_shared | length > 0
+
+- name: Stop volume services
+  ansible.builtin.systemd:
+    name: "{{ item }}-volume.service"
+    state: stopped
+  become: true
+  failed_when: false
+  loop: "{{ podman_destroy_volumes | difference(_podman_destroy_volumes_shared) }}"
+
+- name: Destroy volumes
+  containers.podman.podman_volume:
+    name: "{{ item }}"
+    state: absent
+  become: true
+  loop: "{{ podman_destroy_volumes | difference(_podman_destroy_volumes_shared) }}"
+
+- name: Cleanup volume quadlet files
+  ansible.builtin.file:
+    path: /etc/containers/systemd/{{ item }}.volume
+    state: absent
+  become: true
+  loop: "{{ podman_destroy_volumes | difference(_podman_destroy_volumes_shared) }}"

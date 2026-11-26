@@ -1,0 +1,23 @@
+---
+# yamllint disable rule:line-length
+
+plex_image_tag: 1.43.5.11079-b3b13e506  # skopeo list-tags docker://docker.io/plexinc/pms-docker | jq -r '.Tags[] | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+-[0-9a-f]+$"))'
+
+plex_container_env:
+  PLEX_UID: "{{ lookup('jaredhocutt.homelab.bws', 'plex_uid') }}"
+  PLEX_GID: "{{ lookup('jaredhocutt.homelab.bws', 'plex_gid') }}"
+
+plex_volumes:
+  - name: "{{ shared_volume_media_library }}"
+    options: "{{ shared_volume_media_library_options }}"
+  - name: "{{ shared_volume_media_plex }}"
+    options: "{{ shared_volume_media_plex_options }}"
+plex_container_volumes:
+  # The RPM Plex's library paths (/mnt/media/{movies,tv,misc}), so Plex finds
+  # its media unchanged after the move into library/
+  - "{{ shared_volume_media_library }}.volume:/mnt/media:ro"
+  - "{{ shared_volume_media_plex }}.volume:/mnt/optimized"
+
+plex_transcode_tmpfs_size: 32g
+
+plex_hardware_transcoding: true

@@ -1,0 +1,142 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  vars:
+    quadlet_dir: /etc/containers/systemd
+    expected_quadlets:
+      - plex-config.volume
+      - molecule-media-library.volume
+      - molecule-media-plex.volume
+      - molecule-nfs.volume
+      - plex.container
+    # Same as converge.yml, so destroy sees the extra volumes
+    plex_volumes:
+      - name: molecule-media-library
+      - name: molecule-media-plex
+      # Rendered but never started (molecule can't mount NFS); verify.yml
+      # checks it matches the tested NFS unit format
+      - name: molecule-nfs
+        options:
+          - Device=192.0.2.10:/mnt/data/media/plex
+          - Type=nfs
+          - Copy=false
+          - PodmanArgs=--uid=65534 --gid=65534
+          - Options=nfsvers=4.2,hard
+    plex_container_volumes:
+      - molecule-media-library.volume:/library:ro
+      - molecule-media-plex.volume:/optimized
+  tasks:
+    - name: Stat each expected quadlet file
+      ansible.builtin.stat:
+        path: "{{ quadlet_dir }}/{{ item }}"
+      register: quadlet_stats
+      loop: "{{ expected_quadlets }}"
+
+    - name: Assert each quadlet file exists with the expected mode
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.size > 0
+          - item.stat.mode == "0600"
+        fail_msg: "Quadlet {{ item.item }} missing or has wrong mode/size"
+      loop: "{{ quadlet_stats.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Read plex container quadlet contents
+      ansible.builtin.slurp:
+        src: "{{ quadlet_dir }}/plex.container"
+      register: container_quadlet
+
+    - name: Assert plex container quadlet has the expected image, network, volumes, and tmpfs
+      ansible.builtin.assert:
+        that:
+          - "'docker.io/plexinc/pms-docker' in (container_quadlet.content | b64decode)"
+          - "'Network=host' in (container_quadlet.content | b64decode)"
+          - "'plex-config.volume:/config' in (container_quadlet.content | b64decode)"
+          - "'Tmpfs=/transcode:size=16g' in (container_quadlet.content | b64decode)"
+          - "'DropCapability=NET_BIND_SERVICE' in (container_quadlet.content | b64decode)"
+          - "'StopTimeout=90' in (container_quadlet.content | b64decode)"
+          - "'molecule-media-library.volume:/library:ro' in (container_quadlet.content | b64decode)"
+          - "'molecule-media-plex.volume:/optimized' in (container_quadlet.content | b64decode)"
+
+    - name: Read the NFS volume quadlet contents
+      ansible.builtin.slurp:
+        src: "{{ quadlet_dir }}/molecule-nfs.volume"
+      register: nfs_quadlet
+
+    - name: Assert the NFS volume quadlet matches the tested format
+      ansible.builtin.assert:
+        that:
+          - (nfs_quadlet.content | b64decode).splitlines() | select | list == expected_nfs_lines
+        fail_msg: "Got: {{ (nfs_quadlet.content | b64decode).splitlines() }}"
+      vars:
+        expected_nfs_lines:
+          - "[Volume]"
+          - VolumeName=molecule-nfs
+          - Device=192.0.2.10:/mnt/data/media/plex
+          - Type=nfs
+          - Copy=false
+          - PodmanArgs=--uid=65534 --gid=65534
+          - Options=nfsvers=4.2,hard
+
+    - name: Get the zone's permanent and runtime services
+      ansible.builtin.command: firewall-cmd {{ item }}
+      register: firewalld_services
+      changed_when: false
+      become: true
+      loop:
+        - --permanent --list-services
+        - --list-services
+
+    - name: Assert the zone allows homelab-plex, permanently and at runtime
+      ansible.builtin.assert:
+        that: "'homelab-plex' in item.stdout.split()"
+      loop: "{{ firewalld_services.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Add another quadlet that shares the media library volume
+      ansible.builtin.copy:
+        dest: "{{ quadlet_dir }}/molecule-other.container"
+        content: |
+          [Container]
+          Image=docker.io/library/alpine:latest
+          Volume=molecule-media-library.volume:/data
+        mode: "0600"
+      become: true
+
+    - name: Destroy plex
+      ansible.builtin.include_role:
+        name: jaredhocutt.homelab.plex
+        tasks_from: destroy
+
+    - name: Stat each quadlet file after destroy
+      ansible.builtin.stat:
+        path: "{{ quadlet_dir }}/{{ item }}"
+      register: destroyed_stats
+      loop: "{{ expected_quadlets }}"
+
+    - name: Assert destroy kept only the shared volume
+      ansible.builtin.assert:
+        that:
+          - destroyed_stats.results | selectattr('stat.exists') | map(attribute='item') | list == ['molecule-media-library.volume']
+        fail_msg: "Left after destroy: {{ destroyed_stats.results | selectattr('stat.exists') | map(attribute='item') | list }}"
+
+    - name: Get the zone's permanent services after destroy
+      ansible.builtin.command: firewall-cmd --permanent --list-services
+      register: firewalld_services_destroyed
+      changed_when: false
+      become: true
+
+    - name: Stat the homelab-plex firewalld service
+      ansible.builtin.stat:
+        path: /etc/firewalld/services/homelab-plex.xml
+      register: firewalld_service_file
+
+    - name: Assert destroy removed homelab-plex
+      ansible.builtin.assert:
+        that:
+          - "'homelab-plex' not in firewalld_services_destroyed.stdout.split()"
+          - not firewalld_service_file.stat.exists
