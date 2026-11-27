@@ -18,6 +18,38 @@
   become: true
   when: podman_enable_socket
 
+- name: Create podman API service drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/podman.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+  when: podman_service_log_level | length > 0
+
+- name: Set podman API service log level
+  ansible.builtin.copy:
+    content: |
+      # Managed by Ansible (jaredhocutt.homelab.podman)
+      [Service]
+      Environment=LOGGING="--log-level={{ podman_service_log_level }}"
+    dest: /etc/systemd/system/podman.service.d/10-log-level.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart podman API service
+  become: true
+  when: podman_service_log_level | length > 0
+
+- name: Remove podman API service log level drop-in
+  ansible.builtin.file:
+    path: /etc/systemd/system/podman.service.d/10-log-level.conf
+    state: absent
+  notify: Restart podman API service
+  become: true
+  when: podman_service_log_level | length == 0
+
 # TODO: remove this cleanup block once every host has run it. The custom
 # dbus-monitor script was replaced by netavark-firewalld-reload.service.
 - name: Check for legacy podman firewalld reload service

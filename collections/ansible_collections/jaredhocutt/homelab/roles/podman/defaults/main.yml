@@ -3,6 +3,13 @@
 
 podman_enable_socket: false
 
+# Log level of the Podman API service (podman.service, started by the socket),
+# set through the LOGGING variable its unit reads. Upstream's default, info,
+# logs every API request; Traefik re-reads every container through the API on
+# each container's health check. Empty removes the drop-in, so the upstream
+# default applies.
+podman_service_log_level: warn
+
 # Podman's subnet pool, allowed to query DNS on the host (see tasks/main.yml).
 # Rich rules aren't pruned, so empty only stops managing the rule and changing
 # the range leaves the old one; remove those with

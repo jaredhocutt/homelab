@@ -3,6 +3,18 @@
   hosts: all
   gather_facts: false
   tasks:
+    - name: Get podman API service properties
+      ansible.builtin.systemd:
+        name: podman.service
+      register: podman_service
+      become: true
+
+    - name: Assert the podman API service logs at warn
+      ansible.builtin.assert:
+        that:
+          - "'LOGGING=--log-level=warn' in podman_service.status.Environment | default('')"
+        fail_msg: "Environment={{ podman_service.status.Environment | default('') }}"
+
     - name: Get the default zone's permanent and runtime rich rules
       ansible.builtin.command: firewall-cmd {{ item }}
       register: rich_rules

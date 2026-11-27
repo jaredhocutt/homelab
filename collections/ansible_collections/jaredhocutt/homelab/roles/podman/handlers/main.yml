@@ -1,2 +1,21 @@
 ---
 # handlers file for jaredhocutt.homelab.podman
+
+# Handlers run in the order listed here, so systemd reloads the drop-in first.
+- name: Reload systemd for podman API service
+  ansible.builtin.systemd:
+    daemon_reload: true
+  listen: Restart podman API service
+  become: true
+
+# podman.service is socket-activated: restart it only if it was running when
+# tasks/main.yml gathered service facts; otherwise the next API call starts it
+# with the new settings. Clients such as Traefik reconnect their event stream
+# on their own.
+- name: Restart running podman API service
+  ansible.builtin.systemd:
+    name: podman.service
+    state: restarted
+  listen: Restart podman API service
+  become: true
+  when: (ansible_facts.services['podman.service'] | default({})).state | default('') == 'running'
