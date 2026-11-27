@@ -31,24 +31,29 @@ bar_assistant_meilisearch_ports:
   - 8081:7700
 
 bar_assistant_secrets: {}
+bar_assistant_volumes: []
 
 bar_assistant_container_env: {}
 bar_assistant_container_secrets: []
+bar_assistant_container_volumes: []
 bar_assistant_container_labels: {}
 bar_assistant_container_quadlet_options: []
 
 bar_assistant_salt_rim_container_env: {}
 bar_assistant_salt_rim_container_secrets: []
+bar_assistant_salt_rim_container_volumes: []
 bar_assistant_salt_rim_container_labels: {}
 bar_assistant_salt_rim_container_quadlet_options: []
 
 bar_assistant_redis_container_env: {}
 bar_assistant_redis_container_secrets: []
+bar_assistant_redis_container_volumes: []
 bar_assistant_redis_container_labels: {}
 bar_assistant_redis_container_quadlet_options: []
 
 bar_assistant_meilisearch_container_env: {}
 bar_assistant_meilisearch_container_secrets: []
+bar_assistant_meilisearch_container_volumes: []
 bar_assistant_meilisearch_container_labels: {}
 bar_assistant_meilisearch_container_quadlet_options: []
 

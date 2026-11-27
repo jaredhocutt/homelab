@@ -21,14 +21,17 @@ tandoor_ports:
   - 80:80
 
 tandoor_secrets: {}
+tandoor_volumes: []
 
 tandoor_container_env: {}
 tandoor_container_secrets: []
+tandoor_container_volumes: []
 tandoor_container_labels: {}
 tandoor_container_quadlet_options: []
 
 tandoor_postgres_container_env: {}
 tandoor_postgres_container_secrets: []
+tandoor_postgres_container_volumes: []
 tandoor_postgres_container_labels: {}
 tandoor_postgres_container_quadlet_options: []
 

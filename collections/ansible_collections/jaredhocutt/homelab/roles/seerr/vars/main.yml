@@ -20,6 +20,21 @@ seerr_secrets_combined: >-
 seerr_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+seerr_volumes_defaults:
+  - name: "{{ seerr_volume_config }}"
+    options: "{{ seerr_volume_config_options | default(omit) }}"
+
+seerr_volumes_combined: >-
+  {{ seerr_volumes_defaults
+  + seerr_volumes }}
+
+seerr_container_volumes_defaults:
+  - "{{ seerr_volume_config }}.volume:/app/config"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

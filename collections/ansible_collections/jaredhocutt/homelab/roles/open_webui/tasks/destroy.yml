@@ -8,7 +8,6 @@
   failed_when: false
   loop:
     - "{{ open_webui_name }}.service"
-    - "{{ open_webui_volume_data }}-volume.service"
     - "{{ open_webui_name }}-network.service"
 
 - name: Destroy containers
@@ -26,14 +25,6 @@
   become: true
   no_log: true
   loop: "{{ open_webui_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ open_webui_volume_data }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -56,8 +47,14 @@
   become: true
   loop:
     - "{{ open_webui_name }}.container"
-    - "{{ open_webui_volume_data }}.volume"
     - "{{ open_webui_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ open_webui_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

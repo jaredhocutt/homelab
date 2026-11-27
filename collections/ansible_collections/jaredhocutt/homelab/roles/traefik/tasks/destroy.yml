@@ -8,8 +8,6 @@
   failed_when: false
   loop:
     - "{{ traefik_name }}.service"
-    - "{{ traefik_volume_certs }}-volume.service"
-    - "{{ traefik_volume_dynamic }}-volume.service"
     - "{{ traefik_name }}-network.service"
 
 - name: Destroy containers
@@ -28,15 +26,6 @@
   no_log: true
   loop: "{{ traefik_secrets_combined | dict2items }}"
 
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ traefik_volume_certs }}"
-    - "{{ traefik_volume_dynamic }}"
-
 - name: Destroy network
   containers.podman.podman_network:
     name: "{{ traefik_name }}"
@@ -51,9 +40,14 @@
   loop:
     - "{{ traefik_name }}.container"
     - "{{ traefik_name }}.container.d"
-    - "{{ traefik_volume_certs }}.volume"
-    - "{{ traefik_volume_dynamic }}.volume"
     - "{{ traefik_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ traefik_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

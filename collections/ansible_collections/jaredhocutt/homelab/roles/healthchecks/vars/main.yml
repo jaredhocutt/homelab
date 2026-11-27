@@ -28,6 +28,21 @@ healthchecks_container_secrets_defaults:
   - healthchecks_secret_key,type=env,target=SECRET_KEY
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+healthchecks_volumes_defaults:
+  - name: "{{ healthchecks_volume_config }}"
+    options: "{{ healthchecks_volume_config_options | default(omit) }}"
+
+healthchecks_volumes_combined: >-
+  {{ healthchecks_volumes_defaults
+  + healthchecks_volumes }}
+
+healthchecks_container_volumes_defaults:
+  - "{{ healthchecks_volume_config }}.volume:/config"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

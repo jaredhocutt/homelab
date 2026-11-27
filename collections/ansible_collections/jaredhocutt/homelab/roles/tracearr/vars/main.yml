@@ -53,6 +53,34 @@ tracearr_timescaledb_container_secrets_defaults:
 tracearr_redis_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+tracearr_volumes_defaults:
+  - name: "{{ tracearr_volume_data }}"
+    options: "{{ tracearr_volume_data_options | default(omit) }}"
+  - name: "{{ tracearr_volume_image_cache }}"
+    options: "{{ tracearr_volume_image_cache_options | default(omit) }}"
+  - name: "{{ tracearr_timescaledb_volume_data }}"
+    options: "{{ tracearr_timescaledb_volume_data_options | default(omit) }}"
+  - name: "{{ tracearr_redis_volume_data }}"
+    options: "{{ tracearr_redis_volume_data_options | default(omit) }}"
+
+tracearr_volumes_combined: >-
+  {{ tracearr_volumes_defaults
+  + tracearr_volumes }}
+
+tracearr_container_volumes_defaults:
+  - "{{ tracearr_volume_data }}.volume:/data/backup"
+  - "{{ tracearr_volume_image_cache }}.volume:/data/tracearr/image-cache"
+
+tracearr_timescaledb_container_volumes_defaults:
+  - "{{ tracearr_timescaledb_volume_data }}.volume:/home/postgres/pgdata/data"
+
+tracearr_redis_container_volumes_defaults:
+  - "{{ tracearr_redis_volume_data }}.volume:/data"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

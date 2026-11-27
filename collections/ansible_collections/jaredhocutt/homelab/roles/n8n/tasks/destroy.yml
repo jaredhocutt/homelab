@@ -12,9 +12,6 @@
     - "{{ n8n_name }}-worker.service"
     - "{{ n8n_name }}-redis.service"
     - "{{ n8n_name }}-postgres.service"
-    - "{{ n8n_volume_data }}-volume.service"
-    - "{{ n8n_postgres_volume_data }}-volume.service"
-    - "{{ n8n_redis_volume_data }}-volume.service"
     - "{{ n8n_name }}-network.service"
 
 - name: Destroy containers
@@ -36,16 +33,6 @@
   become: true
   no_log: true
   loop: "{{ n8n_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ n8n_volume_data }}"
-    - "{{ n8n_postgres_volume_data }}"
-    - "{{ n8n_redis_volume_data }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -72,10 +59,14 @@
     - "{{ n8n_name }}-worker.container"
     - "{{ n8n_name }}-redis.container"
     - "{{ n8n_name }}-postgres.container"
-    - "{{ n8n_volume_data }}.volume"
-    - "{{ n8n_postgres_volume_data }}.volume"
-    - "{{ n8n_redis_volume_data }}.volume"
     - "{{ n8n_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ n8n_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

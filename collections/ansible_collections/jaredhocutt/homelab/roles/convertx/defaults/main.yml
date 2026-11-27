@@ -17,8 +17,10 @@ convertx_ports:
   - 3000:3000
 
 convertx_secrets: {}
+convertx_volumes: []
 
 convertx_container_env: {}
 convertx_container_secrets: []
+convertx_container_volumes: []
 convertx_container_labels: {}
 convertx_container_quadlet_options: []

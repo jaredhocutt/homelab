@@ -36,15 +36,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ audiobookshelf_volume_config }}"
-      options: "{{ audiobookshelf_volume_config_options | default(omit) }}"
-    - name: "{{ audiobookshelf_volume_metadata }}"
-      options: "{{ audiobookshelf_volume_metadata_options | default(omit) }}"
-    - name: "{{ audiobookshelf_volume_audiobooks }}"
-      options: "{{ audiobookshelf_volume_audiobooks_options | default(omit) }}"
-    - name: "{{ audiobookshelf_volume_podcasts }}"
-      options: "{{ audiobookshelf_volume_podcasts_options | default(omit) }}"
+  loop: "{{ audiobookshelf_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 - name: Create secrets
   containers.podman.podman_secret:
@@ -64,11 +58,7 @@
       - "{{ audiobookshelf_traefik_enable | ternary(audiobookshelf_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
-    volumes:
-      - "{{ audiobookshelf_volume_config }}.volume:/config"
-      - "{{ audiobookshelf_volume_metadata }}.volume:/metadata"
-      - "{{ audiobookshelf_volume_audiobooks }}.volume:/audiobooks"
-      - "{{ audiobookshelf_volume_podcasts }}.volume:/podcasts"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ audiobookshelf_traefik_enable | ternary(omit, audiobookshelf_ports) }}"
     healthcheck_interval: 30s
     healthcheck_retries: 3

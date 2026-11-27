@@ -20,6 +20,21 @@ uptime_kuma_secrets_combined: >-
 uptime_kuma_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+uptime_kuma_volumes_defaults:
+  - name: "{{ uptime_kuma_volume_data }}"
+    options: "{{ uptime_kuma_volume_data_options | default(omit) }}"
+
+uptime_kuma_volumes_combined: >-
+  {{ uptime_kuma_volumes_defaults
+  + uptime_kuma_volumes }}
+
+uptime_kuma_container_volumes_defaults:
+  - "{{ uptime_kuma_volume_data }}.volume:/app/data"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

@@ -49,6 +49,13 @@
     - "{{ blaze_name }}.container"
     - "{{ blaze_name }}.network"
 
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ blaze_volumes_combined | map(attribute='name') | list }}"
+
 - name: Reload systemd daemon
   ansible.builtin.systemd:
     daemon_reload: true

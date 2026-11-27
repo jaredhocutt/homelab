@@ -21,6 +21,24 @@ lubelogger_secrets_combined: >-
 lubelogger_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+lubelogger_volumes_defaults:
+  - name: "{{ lubelogger_volume_data }}"
+    options: "{{ lubelogger_volume_data_options | default(omit) }}"
+  - name: "{{ lubelogger_volume_keys }}"
+    options: "{{ lubelogger_volume_keys_options | default(omit) }}"
+
+lubelogger_volumes_combined: >-
+  {{ lubelogger_volumes_defaults
+  + lubelogger_volumes }}
+
+lubelogger_container_volumes_defaults:
+  - "{{ lubelogger_volume_data }}.volume:/App/data"
+  - "{{ lubelogger_volume_keys }}.volume:/root/.aspnet/DataProtection-Keys"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

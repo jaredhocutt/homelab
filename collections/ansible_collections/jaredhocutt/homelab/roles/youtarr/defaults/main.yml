@@ -23,14 +23,17 @@ youtarr_ports:
   - 3087:3011
 
 youtarr_secrets: {}
+youtarr_volumes: []
 
 youtarr_container_env: {}
 youtarr_container_secrets: []
+youtarr_container_volumes: []
 youtarr_container_labels: {}
 youtarr_container_quadlet_options: []
 
 youtarr_mariadb_container_env: {}
 youtarr_mariadb_container_secrets: []
+youtarr_mariadb_container_volumes: []
 youtarr_mariadb_container_labels: {}
 youtarr_mariadb_container_quadlet_options: []
 

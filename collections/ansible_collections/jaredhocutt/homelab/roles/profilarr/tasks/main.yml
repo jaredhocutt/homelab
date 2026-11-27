@@ -38,9 +38,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ profilarr_volume_config }}"
-      options: "{{ profilarr_volume_config_options | default(omit) }}"
+  loop: "{{ profilarr_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 - name: Create secrets
   containers.podman.podman_secret:
@@ -58,6 +58,7 @@
     network: "{{ profilarr_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='parser') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='parser') }}"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='parser') }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='parser') }}"
     quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='parser') }}"
@@ -74,8 +75,7 @@
       - "{{ profilarr_traefik_enable | ternary(profilarr_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
-    volumes:
-      - "{{ profilarr_volume_config }}.volume:/config"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ profilarr_traefik_enable | ternary(omit, profilarr_ports) }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"

@@ -91,6 +91,49 @@ postiz_temporal_postgres_container_secrets_defaults:
 postiz_temporal_elasticsearch_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+postiz_volumes_defaults:
+  - name: "{{ postiz_volume_config }}"
+    options: "{{ postiz_volume_config_options | default(omit) }}"
+  - name: "{{ postiz_volume_uploads }}"
+    options: "{{ postiz_volume_uploads_options | default(omit) }}"
+  - name: "{{ postiz_postgres_volume_data }}"
+    options: "{{ postiz_postgres_volume_data_options | default(omit) }}"
+  - name: "{{ postiz_redis_volume_data }}"
+    options: "{{ postiz_redis_volume_data_options | default(omit) }}"
+  - name: "{{ postiz_temporal_volume_config }}"
+    options: "{{ postiz_temporal_volume_config_options | default(omit) }}"
+  - name: "{{ postiz_temporal_postgres_volume_data }}"
+    options: "{{ postiz_temporal_postgres_volume_data_options | default(omit) }}"
+  - name: "{{ postiz_temporal_elasticsearch_volume_data }}"
+    options: "{{ postiz_temporal_elasticsearch_volume_data_options | default(omit) }}"
+
+postiz_volumes_combined: >-
+  {{ postiz_volumes_defaults
+  + postiz_volumes }}
+
+postiz_container_volumes_defaults:
+  - "{{ postiz_volume_config }}.volume:/config"
+  - "{{ postiz_volume_uploads }}.volume:/uploads"
+
+postiz_postgres_container_volumes_defaults:
+  - "{{ postiz_postgres_volume_data }}.volume:/var/lib/postgresql/data"
+
+postiz_redis_container_volumes_defaults:
+  - "{{ postiz_redis_volume_data }}.volume:/data"
+
+postiz_temporal_container_volumes_defaults:
+  - "{{ postiz_temporal_volume_config }}.volume:/etc/temporal/config/dynamicconfig"
+
+postiz_temporal_postgres_container_volumes_defaults:
+  - "{{ postiz_temporal_postgres_volume_data }}.volume:/var/lib/postgresql/data"
+
+postiz_temporal_elasticsearch_container_volumes_defaults:
+  - "{{ postiz_temporal_elasticsearch_volume_data }}.volume:/usr/share/elasticsearch/data"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

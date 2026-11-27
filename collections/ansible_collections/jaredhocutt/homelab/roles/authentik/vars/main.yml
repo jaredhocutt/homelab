@@ -48,6 +48,36 @@ authentik_postgres_container_secrets_defaults:
   - authentik_postgres_password,type=env,target=POSTGRES_PASSWORD
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+authentik_volumes_defaults:
+  - name: "{{ authentik_volume_data }}"
+    options: "{{ authentik_volume_data_options | default(omit) }}"
+  - name: "{{ authentik_volume_certs }}"
+    options: "{{ authentik_volume_certs_options | default(omit) }}"
+  - name: "{{ authentik_volume_templates }}"
+    options: "{{ authentik_volume_templates_options | default(omit) }}"
+  - name: "{{ authentik_postgres_volume_data }}"
+    options: "{{ authentik_postgres_volume_data_options | default(omit) }}"
+
+authentik_volumes_combined: >-
+  {{ authentik_volumes_defaults
+  + authentik_volumes }}
+
+authentik_server_container_volumes_defaults:
+  - "{{ authentik_volume_data }}.volume:/data"
+  - "{{ authentik_volume_templates }}.volume:/templates"
+
+authentik_worker_container_volumes_defaults:
+  - "{{ authentik_volume_data }}.volume:/data"
+  - "{{ authentik_volume_certs }}.volume:/certs"
+  - "{{ authentik_volume_templates }}.volume:/templates"
+
+authentik_postgres_container_volumes_defaults:
+  - "{{ authentik_postgres_volume_data }}.volume:/var/lib/postgresql/data"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

@@ -23,18 +23,22 @@ authentik_ports:
   - 9443:9443
 
 authentik_secrets: {}
+authentik_volumes: []
 
 authentik_server_container_env: {}
 authentik_server_container_secrets: []
+authentik_server_container_volumes: []
 authentik_server_container_labels: {}
 authentik_server_container_quadlet_options: []
 
 authentik_worker_container_env: {}
 authentik_worker_container_secrets: []
+authentik_worker_container_volumes: []
 authentik_worker_container_labels: {}
 authentik_worker_container_quadlet_options: []
 
 authentik_postgres_container_env: {}
 authentik_postgres_container_secrets: []
+authentik_postgres_container_volumes: []
 authentik_postgres_container_labels: {}
 authentik_postgres_container_quadlet_options: []

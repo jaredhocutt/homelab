@@ -13,13 +13,6 @@
     - "{{ paperless_name }}-gotenberg.service"
     - "{{ paperless_name }}-redis.service"
     - "{{ paperless_name }}-postgres.service"
-    - "{{ paperless_volume_data }}-volume.service"
-    - "{{ paperless_volume_media }}-volume.service"
-    - "{{ paperless_volume_export }}-volume.service"
-    - "{{ paperless_volume_consume }}-volume.service"
-    - "{{ paperless_postgres_volume_data }}-volume.service"
-    - "{{ paperless_redis_volume_data }}-volume.service"
-    - "{{ paperless_ai_volume_data }}-volume.service"
     - "{{ paperless_name }}-network.service"
 
 - name: Destroy containers
@@ -42,20 +35,6 @@
   become: true
   no_log: true
   loop: "{{ paperless_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ paperless_volume_data }}"
-    - "{{ paperless_volume_media }}"
-    - "{{ paperless_volume_export }}"
-    - "{{ paperless_volume_consume }}"
-    - "{{ paperless_postgres_volume_data }}"
-    - "{{ paperless_redis_volume_data }}"
-    - "{{ paperless_ai_volume_data }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -83,14 +62,14 @@
     - "{{ paperless_name }}-gotenberg.container"
     - "{{ paperless_name }}-redis.container"
     - "{{ paperless_name }}-postgres.container"
-    - "{{ paperless_volume_data }}.volume"
-    - "{{ paperless_volume_media }}.volume"
-    - "{{ paperless_volume_export }}.volume"
-    - "{{ paperless_volume_consume }}.volume"
-    - "{{ paperless_postgres_volume_data }}.volume"
-    - "{{ paperless_redis_volume_data }}.volume"
-    - "{{ paperless_ai_volume_data }}.volume"
     - "{{ paperless_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ paperless_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

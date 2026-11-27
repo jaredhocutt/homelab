@@ -36,13 +36,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ radarr_volume_config }}"
-      options: "{{ radarr_volume_config_options | default(omit) }}"
-    - name: "{{ radarr_volume_download }}"
-      options: "{{ radarr_volume_download_options | default(omit) }}"
-    - name: "{{ radarr_volume_media }}"
-      options: "{{ radarr_volume_media_options | default(omit) }}"
+  loop: "{{ radarr_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 - name: Create secrets
   containers.podman.podman_secret:
@@ -62,10 +58,7 @@
       - "{{ radarr_traefik_enable | ternary(radarr_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
-    volumes:
-      - "{{ radarr_volume_config }}.volume:/config"
-      - "{{ radarr_volume_download }}.volume:/mnt/download"
-      - "{{ radarr_volume_media }}.volume:/mnt/media"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ radarr_traefik_enable | ternary(omit, radarr_ports) }}"
     healthcheck_interval: 30s
     healthcheck_retries: 5

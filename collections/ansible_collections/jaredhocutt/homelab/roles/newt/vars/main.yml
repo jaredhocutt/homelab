@@ -22,6 +22,18 @@ newt_secrets_combined: >-
 newt_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+newt_volumes_defaults: []
+
+newt_volumes_combined: >-
+  {{ newt_volumes_defaults
+  + newt_volumes }}
+
+newt_container_volumes_defaults: []
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

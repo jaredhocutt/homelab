@@ -20,6 +20,27 @@ radarr_secrets_combined: >-
 radarr_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+radarr_volumes_defaults:
+  - name: "{{ radarr_volume_config }}"
+    options: "{{ radarr_volume_config_options | default(omit) }}"
+  - name: "{{ radarr_volume_download }}"
+    options: "{{ radarr_volume_download_options | default(omit) }}"
+  - name: "{{ radarr_volume_media }}"
+    options: "{{ radarr_volume_media_options | default(omit) }}"
+
+radarr_volumes_combined: >-
+  {{ radarr_volumes_defaults
+  + radarr_volumes }}
+
+radarr_container_volumes_defaults:
+  - "{{ radarr_volume_config }}.volume:/config"
+  - "{{ radarr_volume_download }}.volume:/mnt/download"
+  - "{{ radarr_volume_media }}.volume:/mnt/media"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

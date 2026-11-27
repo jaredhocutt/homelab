@@ -46,6 +46,33 @@ bar_assistant_meilisearch_container_secrets_defaults:
   - bar_assistant_meilisearch_master_key,type=env,target=MEILI_MASTER_KEY
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+bar_assistant_volumes_defaults:
+  - name: "{{ bar_assistant_volume_data }}"
+    options: "{{ bar_assistant_volume_data_options | default(omit) }}"
+  - name: "{{ bar_assistant_redis_volume_data }}"
+    options: "{{ bar_assistant_redis_volume_data_options | default(omit) }}"
+  - name: "{{ bar_assistant_meilisearch_volume_data }}"
+    options: "{{ bar_assistant_meilisearch_volume_data_options | default(omit) }}"
+
+bar_assistant_volumes_combined: >-
+  {{ bar_assistant_volumes_defaults
+  + bar_assistant_volumes }}
+
+bar_assistant_container_volumes_defaults:
+  - "{{ bar_assistant_volume_data }}.volume:/var/www/cocktails/storage/bar-assistant"
+
+bar_assistant_salt_rim_container_volumes_defaults: []
+
+bar_assistant_redis_container_volumes_defaults:
+  - "{{ bar_assistant_redis_volume_data }}.volume:/data"
+
+bar_assistant_meilisearch_container_volumes_defaults:
+  - "{{ bar_assistant_meilisearch_volume_data }}.volume:/meili_data"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

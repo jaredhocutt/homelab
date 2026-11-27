@@ -10,6 +10,17 @@
     - image: "{{ pangolin_cli_image }}"
       image_tag: "{{ pangolin_cli_image_tag }}"
 
+- name: Create volumes
+  containers.podman.podman_volume:
+    name: "{{ item.name }}"
+    quadlet_options: "{{ item.options | default(omit) }}"
+    quadlet_file_mode: "0600"
+    state: quadlet
+  become: true
+  loop: "{{ pangolin_cli_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
+
 - name: Create secrets
   containers.podman.podman_secret:
     name: "{{ item.key }}"
@@ -30,6 +41,7 @@
       - NET_ADMIN
     device:
       - /dev/net/tun:/dev/net/tun
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"

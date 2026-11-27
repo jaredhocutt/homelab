@@ -28,9 +28,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ kometa_volume_config }}"
-      options: "{{ kometa_volume_config_options | default(omit) }}"
+  loop: "{{ kometa_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 - name: Create secrets
   containers.podman.podman_secret:
@@ -48,8 +48,7 @@
     network: "{{ kometa_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
-    volumes:
-      - "{{ kometa_volume_config }}.volume:/config"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"

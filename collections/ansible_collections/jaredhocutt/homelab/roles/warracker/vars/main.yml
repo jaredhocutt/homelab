@@ -43,6 +43,26 @@ warracker_postgres_container_secrets_defaults:
   - warracker_postgres_password,type=env,target=POSTGRES_PASSWORD
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+warracker_volumes_defaults:
+  - name: "{{ warracker_volume_uploads }}"
+    options: "{{ warracker_volume_uploads_options | default(omit) }}"
+  - name: "{{ warracker_postgres_volume_data }}"
+    options: "{{ warracker_postgres_volume_data_options | default(omit) }}"
+
+warracker_volumes_combined: >-
+  {{ warracker_volumes_defaults
+  + warracker_volumes }}
+
+warracker_container_volumes_defaults:
+  - "{{ warracker_volume_uploads }}.volume:/data/uploads"
+
+warracker_postgres_container_volumes_defaults:
+  - "{{ warracker_postgres_volume_data }}.volume:/var/lib/postgresql/data"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

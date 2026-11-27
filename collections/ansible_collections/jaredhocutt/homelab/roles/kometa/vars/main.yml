@@ -20,6 +20,21 @@ kometa_secrets_combined: >-
 kometa_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+kometa_volumes_defaults:
+  - name: "{{ kometa_volume_config }}"
+    options: "{{ kometa_volume_config_options | default(omit) }}"
+
+kometa_volumes_combined: >-
+  {{ kometa_volumes_defaults
+  + kometa_volumes }}
+
+kometa_container_volumes_defaults:
+  - "{{ kometa_volume_config }}.volume:/config"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

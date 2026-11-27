@@ -46,21 +46,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ postiz_volume_config }}"
-      options: "{{ postiz_volume_config_options | default(omit) }}"
-    - name: "{{ postiz_volume_uploads }}"
-      options: "{{ postiz_volume_uploads_options | default(omit) }}"
-    - name: "{{ postiz_postgres_volume_data }}"
-      options: "{{ postiz_postgres_volume_data_options | default(omit) }}"
-    - name: "{{ postiz_redis_volume_data }}"
-      options: "{{ postiz_redis_volume_data_options | default(omit) }}"
-    - name: "{{ postiz_temporal_volume_config }}"
-      options: "{{ postiz_temporal_volume_config_options | default(omit) }}"
-    - name: "{{ postiz_temporal_postgres_volume_data }}"
-      options: "{{ postiz_temporal_postgres_volume_data_options | default(omit) }}"
-    - name: "{{ postiz_temporal_elasticsearch_volume_data }}"
-      options: "{{ postiz_temporal_elasticsearch_volume_data_options | default(omit) }}"
+  loop: "{{ postiz_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
   register: _postiz_created_volumes
 
 - name: Create secrets
@@ -108,8 +96,7 @@
     network: "{{ postiz_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='postgres') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='postgres') }}"
-    volumes:
-      - "{{ postiz_postgres_volume_data }}.volume:/var/lib/postgresql/data"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='postgres') }}"
     healthcheck_interval: 10s
     healthcheck_retries: 5
     healthcheck_start_period: 10s
@@ -131,8 +118,7 @@
     network: "{{ postiz_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='redis') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='redis') }}"
-    volumes:
-      - "{{ postiz_redis_volume_data }}.volume:/data"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='redis') }}"
     healthcheck_interval: 10s
     healthcheck_retries: 5
     healthcheck_start_period: 5s
@@ -154,8 +140,7 @@
     network: "{{ postiz_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='temporal_postgres') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='temporal_postgres') }}"
-    volumes:
-      - "{{ postiz_temporal_postgres_volume_data }}.volume:/var/lib/postgresql/data"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='temporal_postgres') }}"
     healthcheck_interval: 10s
     healthcheck_retries: 5
     healthcheck_start_period: 10s
@@ -177,8 +162,7 @@
     network: "{{ postiz_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='temporal_elasticsearch') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='temporal_elasticsearch') }}"
-    volumes:
-      - "{{ postiz_temporal_elasticsearch_volume_data }}.volume:/usr/share/elasticsearch/data"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='temporal_elasticsearch') }}"
     healthcheck_interval: 10s
     healthcheck_retries: 10
     healthcheck_start_period: 60s
@@ -200,8 +184,7 @@
     network: "{{ postiz_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='temporal') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='temporal') }}"
-    volumes:
-      - "{{ postiz_temporal_volume_config }}.volume:/etc/temporal/config/dynamicconfig"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='temporal') }}"
     healthcheck_interval: 10s
     healthcheck_retries: 10
     healthcheck_start_period: 30s
@@ -225,9 +208,7 @@
       - "{{ postiz_traefik_enable | ternary(postiz_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
-    volumes:
-      - "{{ postiz_volume_config }}.volume:/config"
-      - "{{ postiz_volume_uploads }}.volume:/uploads"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ postiz_traefik_enable | ternary(omit, postiz_ports) }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"

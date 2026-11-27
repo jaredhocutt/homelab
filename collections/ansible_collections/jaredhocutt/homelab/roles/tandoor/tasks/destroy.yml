@@ -9,9 +9,6 @@
   loop:
     - "{{ tandoor_name }}.service"
     - "{{ tandoor_name }}-postgres.service"
-    - "{{ tandoor_volume_staticfiles }}-volume.service"
-    - "{{ tandoor_volume_mediafiles }}-volume.service"
-    - "{{ tandoor_postgres_volume_data }}-volume.service"
     - "{{ tandoor_name }}-network.service"
 
 - name: Destroy containers
@@ -30,16 +27,6 @@
   become: true
   no_log: true
   loop: "{{ tandoor_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ tandoor_volume_staticfiles }}"
-    - "{{ tandoor_volume_mediafiles }}"
-    - "{{ tandoor_postgres_volume_data }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -63,10 +50,14 @@
   loop:
     - "{{ tandoor_name }}.container"
     - "{{ tandoor_name }}-postgres.container"
-    - "{{ tandoor_volume_staticfiles }}.volume"
-    - "{{ tandoor_volume_mediafiles }}.volume"
-    - "{{ tandoor_postgres_volume_data }}.volume"
     - "{{ tandoor_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ tandoor_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

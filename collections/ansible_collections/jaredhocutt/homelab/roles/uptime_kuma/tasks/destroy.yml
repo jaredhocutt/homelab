@@ -8,7 +8,6 @@
   failed_when: false
   loop:
     - "{{ uptime_kuma_name }}.service"
-    - "{{ uptime_kuma_volume_data }}-volume.service"
     - "{{ uptime_kuma_name }}-network.service"
 
 - name: Destroy containers
@@ -26,14 +25,6 @@
   become: true
   no_log: true
   loop: "{{ uptime_kuma_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ uptime_kuma_volume_data }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -56,8 +47,14 @@
   become: true
   loop:
     - "{{ uptime_kuma_name }}.container"
-    - "{{ uptime_kuma_volume_data }}.volume"
     - "{{ uptime_kuma_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ uptime_kuma_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

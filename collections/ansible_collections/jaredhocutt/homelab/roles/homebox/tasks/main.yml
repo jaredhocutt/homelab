@@ -38,11 +38,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ homebox_volume_data }}"
-      options: "{{ homebox_volume_data_options | default(omit) }}"
-    - name: "{{ homebox_postgres_volume_data }}"
-      options: "{{ homebox_postgres_volume_data_options | default(omit) }}"
+  loop: "{{ homebox_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
   register: _homebox_created_volumes
 
 - name: Create secrets
@@ -61,8 +59,7 @@
     network: "{{ homebox_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='postgres') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='postgres') }}"
-    volumes:
-      - "{{ homebox_postgres_volume_data }}.volume:/var/lib/postgresql/data"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='postgres') }}"
     healthcheck_interval: 30s
     healthcheck_retries: 5
     healthcheck_start_period: 20s
@@ -86,8 +83,7 @@
       - "{{ homebox_traefik_enable | ternary(homebox_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
-    volumes:
-      - "{{ homebox_volume_data }}.volume:/data"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ homebox_traefik_enable | ternary(omit, homebox_ports) }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"

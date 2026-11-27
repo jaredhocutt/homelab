@@ -33,34 +33,41 @@ postiz_ports:
   - 4007:5000
 
 postiz_secrets: {}
+postiz_volumes: []
 
 postiz_container_env: {}
 postiz_container_secrets: []
+postiz_container_volumes: []
 postiz_container_labels: {}
 postiz_container_quadlet_options: []
 
 postiz_postgres_container_env: {}
 postiz_postgres_container_secrets: []
+postiz_postgres_container_volumes: []
 postiz_postgres_container_labels: {}
 postiz_postgres_container_quadlet_options: []
 
 postiz_redis_container_env: {}
 postiz_redis_container_secrets: []
+postiz_redis_container_volumes: []
 postiz_redis_container_labels: {}
 postiz_redis_container_quadlet_options: []
 
 postiz_temporal_container_env: {}
 postiz_temporal_container_secrets: []
+postiz_temporal_container_volumes: []
 postiz_temporal_container_labels: {}
 postiz_temporal_container_quadlet_options: []
 
 postiz_temporal_postgres_container_env: {}
 postiz_temporal_postgres_container_secrets: []
+postiz_temporal_postgres_container_volumes: []
 postiz_temporal_postgres_container_labels: {}
 postiz_temporal_postgres_container_quadlet_options: []
 
 postiz_temporal_elasticsearch_container_env: {}
 postiz_temporal_elasticsearch_container_secrets: []
+postiz_temporal_elasticsearch_container_volumes: []
 postiz_temporal_elasticsearch_container_labels: {}
 postiz_temporal_elasticsearch_container_quadlet_options: []
 

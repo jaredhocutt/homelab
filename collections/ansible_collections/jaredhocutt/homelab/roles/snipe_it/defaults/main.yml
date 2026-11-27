@@ -20,13 +20,16 @@ snipe_it_ports:
   - 8000:80
 
 snipe_it_secrets: {}
+snipe_it_volumes: []
 
 snipe_it_container_env: {}
 snipe_it_container_secrets: []
+snipe_it_container_volumes: []
 snipe_it_container_labels: {}
 snipe_it_container_quadlet_options: []
 
 snipe_it_mariadb_container_env: {}
 snipe_it_mariadb_container_secrets: []
+snipe_it_mariadb_container_volumes: []
 snipe_it_mariadb_container_labels: {}
 snipe_it_mariadb_container_quadlet_options: []

@@ -20,6 +20,21 @@ go2rtc_secrets_combined: >-
 go2rtc_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+go2rtc_volumes_defaults:
+  - name: "{{ go2rtc_volume_config }}"
+    options: "{{ go2rtc_volume_config_options | default(omit) }}"
+
+go2rtc_volumes_combined: >-
+  {{ go2rtc_volumes_defaults
+  + go2rtc_volumes }}
+
+go2rtc_container_volumes_defaults:
+  - "{{ go2rtc_volume_config }}.volume:/config"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

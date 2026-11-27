@@ -11,9 +11,6 @@
     - "{{ bar_assistant_name }}-salt-rim.service"
     - "{{ bar_assistant_name }}-meilisearch.service"
     - "{{ bar_assistant_name }}-redis.service"
-    - "{{ bar_assistant_volume_data }}-volume.service"
-    - "{{ bar_assistant_redis_volume_data }}-volume.service"
-    - "{{ bar_assistant_meilisearch_volume_data }}-volume.service"
     - "{{ bar_assistant_name }}-network.service"
 
 - name: Destroy containers
@@ -34,16 +31,6 @@
   become: true
   no_log: true
   loop: "{{ bar_assistant_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ bar_assistant_volume_data }}"
-    - "{{ bar_assistant_redis_volume_data }}"
-    - "{{ bar_assistant_meilisearch_volume_data }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -69,10 +56,14 @@
     - "{{ bar_assistant_name }}-salt-rim.container"
     - "{{ bar_assistant_name }}-meilisearch.container"
     - "{{ bar_assistant_name }}-redis.container"
-    - "{{ bar_assistant_volume_data }}.volume"
-    - "{{ bar_assistant_redis_volume_data }}.volume"
-    - "{{ bar_assistant_meilisearch_volume_data }}.volume"
     - "{{ bar_assistant_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ bar_assistant_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

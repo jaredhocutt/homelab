@@ -8,10 +8,6 @@
   failed_when: false
   loop:
     - "{{ audiobookshelf_name }}.service"
-    - "{{ audiobookshelf_volume_config }}-volume.service"
-    - "{{ audiobookshelf_volume_metadata }}-volume.service"
-    - "{{ audiobookshelf_volume_audiobooks }}-volume.service"
-    - "{{ audiobookshelf_volume_podcasts }}-volume.service"
     - "{{ audiobookshelf_name }}-network.service"
 
 - name: Destroy containers
@@ -29,17 +25,6 @@
   become: true
   no_log: true
   loop: "{{ audiobookshelf_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ audiobookshelf_volume_config }}"
-    - "{{ audiobookshelf_volume_metadata }}"
-    - "{{ audiobookshelf_volume_audiobooks }}"
-    - "{{ audiobookshelf_volume_podcasts }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -62,11 +47,14 @@
   become: true
   loop:
     - "{{ audiobookshelf_name }}.container"
-    - "{{ audiobookshelf_volume_config }}.volume"
-    - "{{ audiobookshelf_volume_metadata }}.volume"
-    - "{{ audiobookshelf_volume_audiobooks }}.volume"
-    - "{{ audiobookshelf_volume_podcasts }}.volume"
     - "{{ audiobookshelf_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ audiobookshelf_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

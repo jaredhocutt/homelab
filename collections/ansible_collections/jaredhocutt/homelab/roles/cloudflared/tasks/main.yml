@@ -10,6 +10,17 @@
     - image: "{{ cloudflared_image }}"
       image_tag: "{{ cloudflared_image_tag }}"
 
+- name: Create volumes
+  containers.podman.podman_volume:
+    name: "{{ item.name }}"
+    quadlet_options: "{{ item.options | default(omit) }}"
+    quadlet_file_mode: "0600"
+    state: quadlet
+  become: true
+  loop: "{{ cloudflared_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
+
 - name: Create secrets
   containers.podman.podman_secret:
     name: "{{ item.key }}"
@@ -26,6 +37,7 @@
     network: "{{ ('container:' + cloudflared_attach_to) if cloudflared_network_mode == 'container' else omit }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     command:
       - tunnel
       - --no-autoupdate

@@ -10,10 +10,6 @@
     - "{{ tracearr_name }}.service"
     - "{{ tracearr_name }}-redis.service"
     - "{{ tracearr_name }}-timescaledb.service"
-    - "{{ tracearr_volume_data }}-volume.service"
-    - "{{ tracearr_volume_image_cache }}-volume.service"
-    - "{{ tracearr_timescaledb_volume_data }}-volume.service"
-    - "{{ tracearr_redis_volume_data }}-volume.service"
     - "{{ tracearr_name }}-network.service"
 
 - name: Destroy containers
@@ -33,17 +29,6 @@
   become: true
   no_log: true
   loop: "{{ tracearr_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ tracearr_volume_data }}"
-    - "{{ tracearr_volume_image_cache }}"
-    - "{{ tracearr_timescaledb_volume_data }}"
-    - "{{ tracearr_redis_volume_data }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -68,11 +53,14 @@
     - "{{ tracearr_name }}.container"
     - "{{ tracearr_name }}-redis.container"
     - "{{ tracearr_name }}-timescaledb.container"
-    - "{{ tracearr_volume_data }}.volume"
-    - "{{ tracearr_volume_image_cache }}.volume"
-    - "{{ tracearr_timescaledb_volume_data }}.volume"
-    - "{{ tracearr_redis_volume_data }}.volume"
     - "{{ tracearr_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ tracearr_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

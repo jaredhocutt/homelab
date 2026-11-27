@@ -43,6 +43,25 @@ traefik_secrets_combined: >-
 traefik_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+traefik_volumes_defaults:
+  - name: "{{ traefik_volume_certs }}"
+    options: "{{ traefik_volume_certs_options | default(omit) }}"
+  - name: "{{ traefik_volume_dynamic }}"
+    options: "{{ traefik_volume_dynamic_options | default(omit) }}"
+
+traefik_volumes_combined: >-
+  {{ traefik_volumes_defaults
+  + traefik_volumes }}
+
+traefik_container_volumes_defaults:
+  - /run/podman/podman.sock:/var/run/docker.sock:Z
+  - "{{ traefik_volume_certs }}.volume:/certs"
+  - "{{ traefik_volume_dynamic }}.volume:/dynamic"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

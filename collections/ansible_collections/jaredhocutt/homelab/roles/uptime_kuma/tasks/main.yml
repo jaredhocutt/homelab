@@ -36,9 +36,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ uptime_kuma_volume_data }}"
-      options: "{{ uptime_kuma_volume_data_options | default(omit) }}"
+  loop: "{{ uptime_kuma_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 - name: Create secrets
   containers.podman.podman_secret:
@@ -58,8 +58,7 @@
       - "{{ uptime_kuma_traefik_enable | ternary(uptime_kuma_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
-    volumes:
-      - "{{ uptime_kuma_volume_data }}.volume:/app/data"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ uptime_kuma_traefik_enable | ternary(omit, uptime_kuma_ports) }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"

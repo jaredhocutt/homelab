@@ -26,29 +26,35 @@ n8n_ports:
   - 5678:5678
 
 n8n_secrets: {}
+n8n_volumes: []
 
 n8n_container_env: {}
 n8n_container_secrets: []
+n8n_container_volumes: []
 n8n_container_labels: {}
 n8n_container_quadlet_options: []
 
 n8n_worker_container_env: {}
 n8n_worker_container_secrets: []
+n8n_worker_container_volumes: []
 n8n_worker_container_labels: {}
 n8n_worker_container_quadlet_options: []
 
 n8n_postgres_container_env: {}
 n8n_postgres_container_secrets: []
+n8n_postgres_container_volumes: []
 n8n_postgres_container_labels: {}
 n8n_postgres_container_quadlet_options: []
 
 n8n_redis_container_env: {}
 n8n_redis_container_secrets: []
+n8n_redis_container_volumes: []
 n8n_redis_container_labels: {}
 n8n_redis_container_quadlet_options: []
 
 n8n_runners_container_env: {}
 n8n_runners_container_secrets: []
+n8n_runners_container_volumes: []
 n8n_runners_container_labels: {}
 n8n_runners_container_quadlet_options: []
 

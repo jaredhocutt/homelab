@@ -20,14 +20,17 @@ nocodb_ports:
   - 8080:8080
 
 nocodb_secrets: {}
+nocodb_volumes: []
 
 nocodb_container_env: {}
 nocodb_container_secrets: []
+nocodb_container_volumes: []
 nocodb_container_labels: {}
 nocodb_container_quadlet_options: []
 
 nocodb_postgres_container_env: {}
 nocodb_postgres_container_secrets: []
+nocodb_postgres_container_volumes: []
 nocodb_postgres_container_labels: {}
 nocodb_postgres_container_quadlet_options: []
 

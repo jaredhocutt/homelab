@@ -20,6 +20,18 @@ bentopdf_secrets_combined: >-
 bentopdf_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+bentopdf_volumes_defaults: []
+
+bentopdf_volumes_combined: >-
+  {{ bentopdf_volumes_defaults
+  + bentopdf_volumes }}
+
+bentopdf_container_volumes_defaults: []
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

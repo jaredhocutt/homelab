@@ -41,6 +41,35 @@ youtarr_mariadb_container_secrets_defaults:
   - youtarr_mariadb_password,type=env,target=MARIADB_PASSWORD
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+youtarr_volumes_defaults:
+  - name: "{{ youtarr_volume_config }}"
+    options: "{{ youtarr_volume_config_options | default(omit) }}"
+  - name: "{{ youtarr_volume_jobs }}"
+    options: "{{ youtarr_volume_jobs_options | default(omit) }}"
+  - name: "{{ youtarr_volume_images }}"
+    options: "{{ youtarr_volume_images_options | default(omit) }}"
+  - name: "{{ youtarr_volume_media }}"
+    options: "{{ youtarr_volume_media_options | default(omit) }}"
+  - name: "{{ youtarr_mariadb_volume_data }}"
+    options: "{{ youtarr_mariadb_volume_data_options | default(omit) }}"
+
+youtarr_volumes_combined: >-
+  {{ youtarr_volumes_defaults
+  + youtarr_volumes }}
+
+youtarr_container_volumes_defaults:
+  - "{{ youtarr_volume_config }}.volume:/app/config"
+  - "{{ youtarr_volume_jobs }}.volume:/app/jobs"
+  - "{{ youtarr_volume_images }}.volume:/app/server/images"
+  - "{{ youtarr_volume_media }}.volume:{{ youtarr_media_path }}:z"
+
+youtarr_mariadb_container_volumes_defaults:
+  - "{{ youtarr_mariadb_volume_data }}.volume:/var/lib/mysql"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

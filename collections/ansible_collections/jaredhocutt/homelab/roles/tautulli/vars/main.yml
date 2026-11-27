@@ -20,6 +20,21 @@ tautulli_secrets_combined: >-
 tautulli_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+tautulli_volumes_defaults:
+  - name: "{{ tautulli_volume_config }}"
+    options: "{{ tautulli_volume_config_options | default(omit) }}"
+
+tautulli_volumes_combined: >-
+  {{ tautulli_volumes_defaults
+  + tautulli_volumes }}
+
+tautulli_container_volumes_defaults:
+  - "{{ tautulli_volume_config }}.volume:/config"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

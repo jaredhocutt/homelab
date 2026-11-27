@@ -8,8 +8,6 @@
   failed_when: false
   loop:
     - "{{ palworld_name }}.service"
-    - "{{ palworld_volume_saved }}-volume.service"
-    - "{{ palworld_volume_scripts }}-volume.service"
     - "{{ palworld_name }}-network.service"
 
 - name: Destroy containers
@@ -28,15 +26,6 @@
   no_log: true
   loop: "{{ palworld_secrets_combined | dict2items }}"
 
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ palworld_volume_saved }}"
-    - "{{ palworld_volume_scripts }}"
-
 - name: Destroy network
   containers.podman.podman_network:
     name: "{{ palworld_name }}"
@@ -50,9 +39,14 @@
   become: true
   loop:
     - "{{ palworld_name }}.container"
-    - "{{ palworld_volume_saved }}.volume"
-    - "{{ palworld_volume_scripts }}.volume"
     - "{{ palworld_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ palworld_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

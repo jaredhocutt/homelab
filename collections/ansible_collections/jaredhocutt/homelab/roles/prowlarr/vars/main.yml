@@ -20,6 +20,21 @@ prowlarr_secrets_combined: >-
 prowlarr_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+prowlarr_volumes_defaults:
+  - name: "{{ prowlarr_volume_config }}"
+    options: "{{ prowlarr_volume_config_options | default(omit) }}"
+
+prowlarr_volumes_combined: >-
+  {{ prowlarr_volumes_defaults
+  + prowlarr_volumes }}
+
+prowlarr_container_volumes_defaults:
+  - "{{ prowlarr_volume_config }}.volume:/config"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

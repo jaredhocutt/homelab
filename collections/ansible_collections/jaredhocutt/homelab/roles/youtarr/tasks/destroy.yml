@@ -9,11 +9,6 @@
   loop:
     - "{{ youtarr_name }}.service"
     - "{{ youtarr_name }}-mariadb.service"
-    - "{{ youtarr_volume_config }}-volume.service"
-    - "{{ youtarr_volume_jobs }}-volume.service"
-    - "{{ youtarr_volume_images }}-volume.service"
-    - "{{ youtarr_volume_media }}-volume.service"
-    - "{{ youtarr_mariadb_volume_data }}-volume.service"
     - "{{ youtarr_name }}-network.service"
 
 - name: Destroy containers
@@ -32,18 +27,6 @@
   become: true
   no_log: true
   loop: "{{ youtarr_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ youtarr_volume_config }}"
-    - "{{ youtarr_volume_jobs }}"
-    - "{{ youtarr_volume_images }}"
-    - "{{ youtarr_volume_media }}"
-    - "{{ youtarr_mariadb_volume_data }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -67,12 +50,14 @@
   loop:
     - "{{ youtarr_name }}.container"
     - "{{ youtarr_name }}-mariadb.container"
-    - "{{ youtarr_volume_config }}.volume"
-    - "{{ youtarr_volume_jobs }}.volume"
-    - "{{ youtarr_volume_images }}.volume"
-    - "{{ youtarr_volume_media }}.volume"
-    - "{{ youtarr_mariadb_volume_data }}.volume"
     - "{{ youtarr_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ youtarr_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

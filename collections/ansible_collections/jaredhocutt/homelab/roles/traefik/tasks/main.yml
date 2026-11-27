@@ -64,11 +64,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ traefik_volume_certs }}"
-      options: "{{ traefik_volume_certs_options | default(omit) }}"
-    - name: "{{ traefik_volume_dynamic }}"
-      options: "{{ traefik_volume_dynamic_options | default(omit) }}"
+  loop: "{{ traefik_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
   register: _traefik_created_volumes
 
 - name: Reload systemd daemon
@@ -98,10 +96,7 @@
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
     security_opt:
       - label=disable
-    volumes:
-      - /run/podman/podman.sock:/var/run/docker.sock:Z
-      - "{{ traefik_volume_certs }}.volume:/certs"
-      - "{{ traefik_volume_dynamic }}.volume:/dynamic"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ traefik_ports }}"
     command: "{{ traefik_command_defaults + traefik_command }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"

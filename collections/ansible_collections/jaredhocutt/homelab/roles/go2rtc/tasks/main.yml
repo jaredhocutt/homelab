@@ -36,9 +36,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ go2rtc_volume_config }}"
-      options: "{{ go2rtc_volume_config_options | default(omit) }}"
+  loop: "{{ go2rtc_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 - name: Create secrets
   containers.podman.podman_secret:
@@ -58,8 +58,7 @@
       - "{{ go2rtc_traefik_enable | ternary(go2rtc_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
-    volumes:
-      - "{{ go2rtc_volume_config }}.volume:/config"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ go2rtc_traefik_enable | ternary(omit, go2rtc_ports) }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"

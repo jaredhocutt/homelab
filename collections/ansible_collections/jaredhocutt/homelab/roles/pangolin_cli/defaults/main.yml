@@ -7,8 +7,10 @@ pangolin_cli_image: ghcr.io/fosrl/cli
 pangolin_cli_image_tag: latest
 
 pangolin_cli_secrets: {}
+pangolin_cli_volumes: []
 
 pangolin_cli_container_env: {}
 pangolin_cli_container_secrets: []
+pangolin_cli_container_volumes: []
 pangolin_cli_container_labels: {}
 pangolin_cli_container_quadlet_options: []

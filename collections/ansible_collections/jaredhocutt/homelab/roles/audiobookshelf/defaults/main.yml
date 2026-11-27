@@ -20,8 +20,10 @@ audiobookshelf_ports:
   - 13378:80
 
 audiobookshelf_secrets: {}
+audiobookshelf_volumes: []
 
 audiobookshelf_container_env: {}
 audiobookshelf_container_secrets: []
+audiobookshelf_container_volumes: []
 audiobookshelf_container_labels: {}
 audiobookshelf_container_quadlet_options: []

@@ -9,10 +9,6 @@
   loop:
     - "{{ board_game_tracker_name }}.service"
     - "{{ board_game_tracker_name }}-postgres.service"
-    - "{{ board_game_tracker_volume_images }}-volume.service"
-    - "{{ board_game_tracker_volume_logs }}-volume.service"
-    - "{{ board_game_tracker_volume_manuals }}-volume.service"
-    - "{{ board_game_tracker_postgres_volume_data }}-volume.service"
     - "{{ board_game_tracker_name }}-network.service"
 
 - name: Destroy containers
@@ -31,17 +27,6 @@
   become: true
   no_log: true
   loop: "{{ board_game_tracker_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ board_game_tracker_volume_images }}"
-    - "{{ board_game_tracker_volume_logs }}"
-    - "{{ board_game_tracker_volume_manuals }}"
-    - "{{ board_game_tracker_postgres_volume_data }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -65,11 +50,14 @@
   loop:
     - "{{ board_game_tracker_name }}.container"
     - "{{ board_game_tracker_name }}-postgres.container"
-    - "{{ board_game_tracker_volume_images }}.volume"
-    - "{{ board_game_tracker_volume_logs }}.volume"
-    - "{{ board_game_tracker_volume_manuals }}.volume"
-    - "{{ board_game_tracker_postgres_volume_data }}.volume"
     - "{{ board_game_tracker_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ board_game_tracker_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

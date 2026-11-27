@@ -20,6 +20,24 @@ shelfmark_secrets_combined: >-
 shelfmark_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+shelfmark_volumes_defaults:
+  - name: "{{ shelfmark_volume_config }}"
+    options: "{{ shelfmark_volume_config_options | default(omit) }}"
+  - name: "{{ shelfmark_volume_books }}"
+    options: "{{ shelfmark_volume_books_options | default(omit) }}"
+
+shelfmark_volumes_combined: >-
+  {{ shelfmark_volumes_defaults
+  + shelfmark_volumes }}
+
+shelfmark_container_volumes_defaults:
+  - "{{ shelfmark_volume_config }}.volume:/config"
+  - "{{ shelfmark_volume_books }}.volume:/books:z"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

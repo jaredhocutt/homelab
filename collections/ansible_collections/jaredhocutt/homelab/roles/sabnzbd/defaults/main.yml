@@ -18,8 +18,10 @@ sabnzbd_ports:
   - 8080:8080
 
 sabnzbd_secrets: {}
+sabnzbd_volumes: []
 
 sabnzbd_container_env: {}
 sabnzbd_container_secrets: []
+sabnzbd_container_volumes: []
 sabnzbd_container_labels: {}
 sabnzbd_container_quadlet_options: []

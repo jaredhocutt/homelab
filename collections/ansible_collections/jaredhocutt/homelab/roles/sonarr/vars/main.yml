@@ -20,6 +20,27 @@ sonarr_secrets_combined: >-
 sonarr_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+sonarr_volumes_defaults:
+  - name: "{{ sonarr_volume_config }}"
+    options: "{{ sonarr_volume_config_options | default(omit) }}"
+  - name: "{{ sonarr_volume_download }}"
+    options: "{{ sonarr_volume_download_options | default(omit) }}"
+  - name: "{{ sonarr_volume_media }}"
+    options: "{{ sonarr_volume_media_options | default(omit) }}"
+
+sonarr_volumes_combined: >-
+  {{ sonarr_volumes_defaults
+  + sonarr_volumes }}
+
+sonarr_container_volumes_defaults:
+  - "{{ sonarr_volume_config }}.volume:/config"
+  - "{{ sonarr_volume_download }}.volume:/mnt/download"
+  - "{{ sonarr_volume_media }}.volume:/mnt/media"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

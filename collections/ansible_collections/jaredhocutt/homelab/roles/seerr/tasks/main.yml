@@ -36,9 +36,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ seerr_volume_config }}"
-      options: "{{ seerr_volume_config_options | default(omit) }}"
+  loop: "{{ seerr_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 - name: Create secrets
   containers.podman.podman_secret:
@@ -58,8 +58,8 @@
       - "{{ seerr_traefik_enable | ternary(seerr_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
-    volumes:
-      - "{{ seerr_volume_config }}.volume:/app/config"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
+    publish: "{{ seerr_traefik_enable | ternary(omit, seerr_ports) }}"
     init: true
     healthcheck_interval: 15s
     healthcheck_retries: 3
@@ -67,7 +67,6 @@
     healthcheck_timeout: 3s
     healthcheck: CMD-SHELL wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
     healthcheck_failure_action: kill
-    publish: "{{ seerr_traefik_enable | ternary(omit, seerr_ports) }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"

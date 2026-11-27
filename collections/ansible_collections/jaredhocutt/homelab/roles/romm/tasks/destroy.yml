@@ -9,12 +9,6 @@
   loop:
     - "{{ romm_name }}.service"
     - "{{ romm_name }}-mariadb.service"
-    - "{{ romm_volume_resources }}-volume.service"
-    - "{{ romm_volume_assets }}-volume.service"
-    - "{{ romm_volume_config }}-volume.service"
-    - "{{ romm_volume_redis_data }}-volume.service"
-    - "{{ romm_volume_library }}-volume.service"
-    - "{{ romm_mariadb_volume_data }}-volume.service"
     - "{{ romm_name }}-network.service"
 
 - name: Destroy containers
@@ -33,19 +27,6 @@
   become: true
   no_log: true
   loop: "{{ romm_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ romm_volume_resources }}"
-    - "{{ romm_volume_assets }}"
-    - "{{ romm_volume_config }}"
-    - "{{ romm_volume_redis_data }}"
-    - "{{ romm_volume_library }}"
-    - "{{ romm_mariadb_volume_data }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -69,13 +50,14 @@
   loop:
     - "{{ romm_name }}.container"
     - "{{ romm_name }}-mariadb.container"
-    - "{{ romm_volume_resources }}.volume"
-    - "{{ romm_volume_assets }}.volume"
-    - "{{ romm_volume_config }}.volume"
-    - "{{ romm_volume_redis_data }}.volume"
-    - "{{ romm_volume_library }}.volume"
-    - "{{ romm_mariadb_volume_data }}.volume"
     - "{{ romm_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ romm_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

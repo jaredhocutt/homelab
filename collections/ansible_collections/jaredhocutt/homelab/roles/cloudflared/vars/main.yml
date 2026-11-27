@@ -26,6 +26,18 @@ cloudflared_secrets_combined: >-
 cloudflared_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+cloudflared_volumes_defaults: []
+
+cloudflared_volumes_combined: >-
+  {{ cloudflared_volumes_defaults
+  + cloudflared_volumes }}
+
+cloudflared_container_volumes_defaults: []
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

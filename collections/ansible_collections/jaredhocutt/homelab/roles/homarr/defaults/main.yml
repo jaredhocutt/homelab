@@ -17,8 +17,10 @@ homarr_ports:
   - 7575:7575
 
 homarr_secrets: {}
+homarr_volumes: []
 
 homarr_container_env: {}
 homarr_container_secrets: []
+homarr_container_volumes: []
 homarr_container_labels: {}
 homarr_container_quadlet_options: []

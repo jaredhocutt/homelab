@@ -32,17 +32,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ pangolin_volume_config }}"
-      options: "{{ pangolin_volume_config_options | default(omit) }}"
-    - name: "{{ pangolin_gerbil_volume_config }}"
-      options: "{{ pangolin_gerbil_volume_config_options | default(omit) }}"
-    - name: "{{ pangolin_traefik_volume_config }}"
-      options: "{{ pangolin_traefik_volume_config_options | default(omit) }}"
-    - name: "{{ pangolin_traefik_volume_letsencrypt }}"
-      options: "{{ pangolin_traefik_volume_letsencrypt_options | default(omit) }}"
-    - name: "{{ pangolin_traefik_volume_logs }}"
-      options: "{{ pangolin_traefik_volume_logs_options | default(omit) }}"
+  loop: "{{ pangolin_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
   register: _pangolin_created_volumes
 
 - name: Create secrets
@@ -116,9 +108,7 @@
     network: "{{ pangolin_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
-    volumes:
-      - "{{ pangolin_volume_config }}.volume:/app/config"
-      - "{{ pangolin_traefik_volume_letsencrypt }}.volume:/app/config/letsencrypt"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     memory: "{{ pangolin_memory }}"
     memory_reservation: "{{ pangolin_memory_reservation }}"
     healthcheck_interval: 10s
@@ -141,11 +131,10 @@
     network: "{{ pangolin_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='gerbil') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='gerbil') }}"
-    volumes:
-      - "{{ pangolin_gerbil_volume_config }}.volume:/var/config"
     cap_add:
       - NET_ADMIN
       - SYS_MODULE
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='gerbil') }}"
     publish: "{{ pangolin_gerbil_ports }}"
     command:
       - --reachableAt=http://{{ pangolin_name }}-gerbil:3004
@@ -165,10 +154,7 @@
     network: "container:{{ pangolin_name }}-gerbil"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='traefik') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='traefik') }}"
-    volumes:
-      - "{{ pangolin_traefik_volume_config }}.volume:/etc/traefik:ro"
-      - "{{ pangolin_traefik_volume_letsencrypt }}.volume:/letsencrypt"
-      - "{{ pangolin_traefik_volume_logs }}.volume:/var/log/traefik"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='traefik') }}"
     command:
       - --configFile=/etc/traefik/traefik_config.yml
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='traefik') }}"

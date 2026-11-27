@@ -20,6 +20,21 @@ wizarr_secrets_combined: >-
 wizarr_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+wizarr_volumes_defaults:
+  - name: "{{ wizarr_volume_data }}"
+    options: "{{ wizarr_volume_data_options | default(omit) }}"
+
+wizarr_volumes_combined: >-
+  {{ wizarr_volumes_defaults
+  + wizarr_volumes }}
+
+wizarr_container_volumes_defaults:
+  - "{{ wizarr_volume_data }}.volume:/data"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

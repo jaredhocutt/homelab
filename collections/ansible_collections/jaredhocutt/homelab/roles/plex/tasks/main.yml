@@ -10,7 +10,7 @@
     - image: "{{ plex_image }}"
       image_tag: "{{ plex_image_tag }}"
 
-- name: Allow plex through firewalld
+- name: Add firewalld service
   ansible.builtin.include_role:
     name: jaredhocutt.homelab.server_setup
     tasks_from: firewalld_service
@@ -51,10 +51,10 @@
     cap_drop:
       - NET_BIND_SERVICE
     device: "{{ plex_hardware_transcoding | ternary(plex_hardware_transcoding_devices, omit) }}"
-    stop_timeout: 90
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     tmpfs:
       /transcode: size={{ plex_transcode_tmpfs_size }}
+    stop_timeout: 90
     healthcheck_interval: 30s
     healthcheck_retries: 5
     # Long enough for the database migration after a Plex upgrade, which kill

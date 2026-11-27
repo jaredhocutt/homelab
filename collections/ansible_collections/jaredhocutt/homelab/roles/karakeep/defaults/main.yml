@@ -22,19 +22,23 @@ karakeep_ports:
   - 3000:3000
 
 karakeep_secrets: {}
+karakeep_volumes: []
 
 karakeep_container_env: {}
 karakeep_container_secrets: []
+karakeep_container_volumes: []
 karakeep_container_labels: {}
 karakeep_container_quadlet_options: []
 
 karakeep_browserless_container_env: {}
 karakeep_browserless_container_secrets: []
+karakeep_browserless_container_volumes: []
 karakeep_browserless_container_labels: {}
 karakeep_browserless_container_quadlet_options: []
 
 karakeep_meilisearch_container_env: {}
 karakeep_meilisearch_container_secrets: []
+karakeep_meilisearch_container_volumes: []
 karakeep_meilisearch_container_labels: {}
 karakeep_meilisearch_container_quadlet_options: []
 

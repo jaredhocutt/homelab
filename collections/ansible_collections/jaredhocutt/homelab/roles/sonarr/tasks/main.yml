@@ -36,13 +36,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ sonarr_volume_config }}"
-      options: "{{ sonarr_volume_config_options | default(omit) }}"
-    - name: "{{ sonarr_volume_download }}"
-      options: "{{ sonarr_volume_download_options | default(omit) }}"
-    - name: "{{ sonarr_volume_media }}"
-      options: "{{ sonarr_volume_media_options | default(omit) }}"
+  loop: "{{ sonarr_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 - name: Create secrets
   containers.podman.podman_secret:
@@ -62,10 +58,7 @@
       - "{{ sonarr_traefik_enable | ternary(sonarr_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
-    volumes:
-      - "{{ sonarr_volume_config }}.volume:/config"
-      - "{{ sonarr_volume_download }}.volume:/mnt/download"
-      - "{{ sonarr_volume_media }}.volume:/mnt/media"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ sonarr_traefik_enable | ternary(omit, sonarr_ports) }}"
     healthcheck_interval: 30s
     healthcheck_retries: 5

@@ -17,9 +17,11 @@ healthchecks_ports:
   - 8000:8000
 
 healthchecks_secrets: {}
+healthchecks_volumes: []
 
 healthchecks_container_env: {}
 healthchecks_container_secrets: []
+healthchecks_container_volumes: []
 healthchecks_container_labels: {}
 healthchecks_container_quadlet_options: []
 

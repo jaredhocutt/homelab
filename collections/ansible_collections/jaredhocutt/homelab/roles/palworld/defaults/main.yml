@@ -24,8 +24,10 @@ palworld_admin_password: ""
 palworld_option_settings: {}
 
 palworld_secrets: {}
+palworld_volumes: []
 
 palworld_container_env: {}
 palworld_container_secrets: []
+palworld_container_volumes: []
 palworld_container_labels: {}
 palworld_container_quadlet_options: []

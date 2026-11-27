@@ -29,6 +29,17 @@
     traefik_attach_network: "{{ it_tools_traefik_network }}"
   when: it_tools_traefik_enable
 
+- name: Create volumes
+  containers.podman.podman_volume:
+    name: "{{ item.name }}"
+    quadlet_options: "{{ item.options | default(omit) }}"
+    quadlet_file_mode: "0600"
+    state: quadlet
+  become: true
+  loop: "{{ it_tools_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
+
 - name: Create secrets
   containers.podman.podman_secret:
     name: "{{ item.key }}"
@@ -47,6 +58,7 @@
       - "{{ it_tools_traefik_enable | ternary(it_tools_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ it_tools_traefik_enable | ternary(omit, it_tools_ports) }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"

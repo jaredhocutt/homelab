@@ -13,13 +13,6 @@
     - "{{ postiz_name }}-temporal-postgres.service"
     - "{{ postiz_name }}-redis.service"
     - "{{ postiz_name }}-postgres.service"
-    - "{{ postiz_volume_config }}-volume.service"
-    - "{{ postiz_volume_uploads }}-volume.service"
-    - "{{ postiz_postgres_volume_data }}-volume.service"
-    - "{{ postiz_redis_volume_data }}-volume.service"
-    - "{{ postiz_temporal_volume_config }}-volume.service"
-    - "{{ postiz_temporal_postgres_volume_data }}-volume.service"
-    - "{{ postiz_temporal_elasticsearch_volume_data }}-volume.service"
     - "{{ postiz_name }}-network.service"
 
 - name: Destroy containers
@@ -42,20 +35,6 @@
   become: true
   no_log: true
   loop: "{{ postiz_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ postiz_volume_config }}"
-    - "{{ postiz_volume_uploads }}"
-    - "{{ postiz_postgres_volume_data }}"
-    - "{{ postiz_redis_volume_data }}"
-    - "{{ postiz_temporal_volume_config }}"
-    - "{{ postiz_temporal_postgres_volume_data }}"
-    - "{{ postiz_temporal_elasticsearch_volume_data }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -83,14 +62,14 @@
     - "{{ postiz_name }}-temporal-postgres.container"
     - "{{ postiz_name }}-redis.container"
     - "{{ postiz_name }}-postgres.container"
-    - "{{ postiz_volume_config }}.volume"
-    - "{{ postiz_volume_uploads }}.volume"
-    - "{{ postiz_postgres_volume_data }}.volume"
-    - "{{ postiz_redis_volume_data }}.volume"
-    - "{{ postiz_temporal_volume_config }}.volume"
-    - "{{ postiz_temporal_postgres_volume_data }}.volume"
-    - "{{ postiz_temporal_elasticsearch_volume_data }}.volume"
     - "{{ postiz_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ postiz_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

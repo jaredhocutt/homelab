@@ -8,7 +8,6 @@
   failed_when: false
   loop:
     - "{{ tautulli_name }}.service"
-    - "{{ tautulli_volume_config }}-volume.service"
     - "{{ tautulli_name }}-network.service"
 
 - name: Destroy containers
@@ -26,14 +25,6 @@
   become: true
   no_log: true
   loop: "{{ tautulli_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ tautulli_volume_config }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -56,8 +47,14 @@
   become: true
   loop:
     - "{{ tautulli_name }}.container"
-    - "{{ tautulli_volume_config }}.volume"
     - "{{ tautulli_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ tautulli_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

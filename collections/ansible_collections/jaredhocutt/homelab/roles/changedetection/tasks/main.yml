@@ -38,9 +38,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ changedetection_volume_data }}"
-      options: "{{ changedetection_volume_data_options | default(omit) }}"
+  loop: "{{ changedetection_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 - name: Create secrets
   containers.podman.podman_secret:
@@ -60,6 +60,7 @@
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='browser') }}"
     cap_add:
       - SYS_ADMIN
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='browser') }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='browser') }}"
     quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='browser') }}"
@@ -76,8 +77,7 @@
       - "{{ changedetection_traefik_enable | ternary(changedetection_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
-    volumes:
-      - "{{ changedetection_volume_data }}.volume:/datastore"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ changedetection_traefik_enable | ternary(omit, changedetection_ports) }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"

@@ -17,8 +17,10 @@ go2rtc_ports:
   - 1984:1984
 
 go2rtc_secrets: {}
+go2rtc_volumes: []
 
 go2rtc_container_env: {}
 go2rtc_container_secrets: []
+go2rtc_container_volumes: []
 go2rtc_container_labels: {}
 go2rtc_container_quadlet_options: []

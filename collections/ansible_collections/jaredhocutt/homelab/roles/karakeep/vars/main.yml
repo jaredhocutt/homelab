@@ -52,6 +52,28 @@ karakeep_meilisearch_container_secrets_defaults:
   - karakeep_meilisearch_master_key,type=env,target=MEILI_MASTER_KEY
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+karakeep_volumes_defaults:
+  - name: "{{ karakeep_volume_data }}"
+    options: "{{ karakeep_volume_data_options | default(omit) }}"
+  - name: "{{ karakeep_meilisearch_volume_data }}"
+    options: "{{ karakeep_meilisearch_volume_data_options | default(omit) }}"
+
+karakeep_volumes_combined: >-
+  {{ karakeep_volumes_defaults
+  + karakeep_volumes }}
+
+karakeep_container_volumes_defaults:
+  - "{{ karakeep_volume_data }}.volume:/data"
+
+karakeep_browserless_container_volumes_defaults: []
+
+karakeep_meilisearch_container_volumes_defaults:
+  - "{{ karakeep_meilisearch_volume_data }}.volume:/meili_data"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

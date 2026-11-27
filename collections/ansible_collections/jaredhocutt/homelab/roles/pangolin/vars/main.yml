@@ -35,6 +35,38 @@ pangolin_gerbil_container_secrets_defaults: []
 pangolin_traefik_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+pangolin_volumes_defaults:
+  - name: "{{ pangolin_volume_config }}"
+    options: "{{ pangolin_volume_config_options | default(omit) }}"
+  - name: "{{ pangolin_gerbil_volume_config }}"
+    options: "{{ pangolin_gerbil_volume_config_options | default(omit) }}"
+  - name: "{{ pangolin_traefik_volume_config }}"
+    options: "{{ pangolin_traefik_volume_config_options | default(omit) }}"
+  - name: "{{ pangolin_traefik_volume_letsencrypt }}"
+    options: "{{ pangolin_traefik_volume_letsencrypt_options | default(omit) }}"
+  - name: "{{ pangolin_traefik_volume_logs }}"
+    options: "{{ pangolin_traefik_volume_logs_options | default(omit) }}"
+
+pangolin_volumes_combined: >-
+  {{ pangolin_volumes_defaults
+  + pangolin_volumes }}
+
+pangolin_container_volumes_defaults:
+  - "{{ pangolin_volume_config }}.volume:/app/config"
+  - "{{ pangolin_traefik_volume_letsencrypt }}.volume:/app/config/letsencrypt"
+
+pangolin_gerbil_container_volumes_defaults:
+  - "{{ pangolin_gerbil_volume_config }}.volume:/var/config"
+
+pangolin_traefik_container_volumes_defaults:
+  - "{{ pangolin_traefik_volume_config }}.volume:/etc/traefik:ro"
+  - "{{ pangolin_traefik_volume_letsencrypt }}.volume:/letsencrypt"
+  - "{{ pangolin_traefik_volume_logs }}.volume:/var/log/traefik"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

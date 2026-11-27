@@ -26,6 +26,23 @@ profilarr_container_secrets_defaults: []
 profilarr_parser_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+profilarr_volumes_defaults:
+  - name: "{{ profilarr_volume_config }}"
+    options: "{{ profilarr_volume_config_options | default(omit) }}"
+
+profilarr_volumes_combined: >-
+  {{ profilarr_volumes_defaults
+  + profilarr_volumes }}
+
+profilarr_container_volumes_defaults:
+  - "{{ profilarr_volume_config }}.volume:/config"
+
+profilarr_parser_container_volumes_defaults: []
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

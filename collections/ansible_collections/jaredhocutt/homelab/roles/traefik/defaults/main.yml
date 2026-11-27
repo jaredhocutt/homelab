@@ -38,8 +38,10 @@ traefik_authentik_forward_auth_address: "{{ traefik_authentik_outpost_url }}/out
 traefik_command: []
 
 traefik_secrets: {}
+traefik_volumes: []
 
 traefik_container_env: {}
 traefik_container_secrets: []
+traefik_container_volumes: []
 traefik_container_labels: {}
 traefik_container_quadlet_options: []

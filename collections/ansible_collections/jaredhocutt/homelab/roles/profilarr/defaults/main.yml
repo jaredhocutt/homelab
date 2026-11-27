@@ -19,14 +19,17 @@ profilarr_ports:
   - 6868:6868
 
 profilarr_secrets: {}
+profilarr_volumes: []
 
 profilarr_container_env: {}
 profilarr_container_secrets: []
+profilarr_container_volumes: []
 profilarr_container_labels: {}
 profilarr_container_quadlet_options: []
 
 profilarr_parser_container_env: {}
 profilarr_parser_container_secrets: []
+profilarr_parser_container_volumes: []
 profilarr_parser_container_labels: {}
 profilarr_parser_container_quadlet_options: []
 

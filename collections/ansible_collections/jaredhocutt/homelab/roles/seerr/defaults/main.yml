@@ -17,8 +17,10 @@ seerr_ports:
   - 5055:5055
 
 seerr_secrets: {}
+seerr_volumes: []
 
 seerr_container_env: {}
 seerr_container_secrets: []
+seerr_container_volumes: []
 seerr_container_labels: {}
 seerr_container_quadlet_options: []

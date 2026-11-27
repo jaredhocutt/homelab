@@ -19,8 +19,10 @@ calibre_web_automated_ports:
   - 8083:8083
 
 calibre_web_automated_secrets: {}
+calibre_web_automated_volumes: []
 
 calibre_web_automated_container_env: {}
 calibre_web_automated_container_secrets: []
+calibre_web_automated_container_volumes: []
 calibre_web_automated_container_labels: {}
 calibre_web_automated_container_quadlet_options: []

@@ -8,8 +8,6 @@
   failed_when: false
   loop:
     - "{{ lubelogger_name }}.service"
-    - "{{ lubelogger_volume_data }}-volume.service"
-    - "{{ lubelogger_volume_keys }}-volume.service"
     - "{{ lubelogger_name }}-network.service"
 
 - name: Destroy containers
@@ -27,15 +25,6 @@
   become: true
   no_log: true
   loop: "{{ lubelogger_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ lubelogger_volume_data }}"
-    - "{{ lubelogger_volume_keys }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -58,9 +47,14 @@
   become: true
   loop:
     - "{{ lubelogger_name }}.container"
-    - "{{ lubelogger_volume_data }}.volume"
-    - "{{ lubelogger_volume_keys }}.volume"
     - "{{ lubelogger_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ lubelogger_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

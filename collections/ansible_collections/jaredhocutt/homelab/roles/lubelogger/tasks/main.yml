@@ -36,11 +36,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ lubelogger_volume_data }}"
-      options: "{{ lubelogger_volume_data_options | default(omit) }}"
-    - name: "{{ lubelogger_volume_keys }}"
-      options: "{{ lubelogger_volume_keys_options | default(omit) }}"
+  loop: "{{ lubelogger_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 - name: Create secrets
   containers.podman.podman_secret:
@@ -60,9 +58,7 @@
       - "{{ lubelogger_traefik_enable | ternary(lubelogger_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
-    volumes:
-      - "{{ lubelogger_volume_data }}.volume:/App/data"
-      - "{{ lubelogger_volume_keys }}.volume:/root/.aspnet/DataProtection-Keys"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ lubelogger_traefik_enable | ternary(omit, lubelogger_ports) }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"

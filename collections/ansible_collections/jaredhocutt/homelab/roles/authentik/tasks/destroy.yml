@@ -10,10 +10,6 @@
     - "{{ authentik_name }}-server.service"
     - "{{ authentik_name }}-worker.service"
     - "{{ authentik_name }}-postgres.service"
-    - "{{ authentik_volume_data }}-volume.service"
-    - "{{ authentik_volume_certs }}-volume.service"
-    - "{{ authentik_volume_templates }}-volume.service"
-    - "{{ authentik_postgres_volume_data }}-volume.service"
     - "{{ authentik_name }}-network.service"
 
 - name: Destroy containers
@@ -33,17 +29,6 @@
   become: true
   no_log: true
   loop: "{{ authentik_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ authentik_volume_data }}"
-    - "{{ authentik_volume_certs }}"
-    - "{{ authentik_volume_templates }}"
-    - "{{ authentik_postgres_volume_data }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -68,11 +53,14 @@
     - "{{ authentik_name }}-server.container"
     - "{{ authentik_name }}-worker.container"
     - "{{ authentik_name }}-postgres.container"
-    - "{{ authentik_volume_data }}.volume"
-    - "{{ authentik_volume_certs }}.volume"
-    - "{{ authentik_volume_templates }}.volume"
-    - "{{ authentik_postgres_volume_data }}.volume"
     - "{{ authentik_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ authentik_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

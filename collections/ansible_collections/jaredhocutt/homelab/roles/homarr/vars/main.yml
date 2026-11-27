@@ -22,6 +22,21 @@ homarr_container_secrets_defaults:
   - homarr_secret_encryption_key,type=env,target=SECRET_ENCRYPTION_KEY
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+homarr_volumes_defaults:
+  - name: "{{ homarr_volume_data }}"
+    options: "{{ homarr_volume_data_options | default(omit) }}"
+
+homarr_volumes_combined: >-
+  {{ homarr_volumes_defaults
+  + homarr_volumes }}
+
+homarr_container_volumes_defaults:
+  - "{{ homarr_volume_data }}.volume:/appdata"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

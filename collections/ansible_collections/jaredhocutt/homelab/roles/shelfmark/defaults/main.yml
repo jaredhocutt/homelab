@@ -18,8 +18,10 @@ shelfmark_ports:
   - 8084:8084
 
 shelfmark_secrets: {}
+shelfmark_volumes: []
 
 shelfmark_container_env: {}
 shelfmark_container_secrets: []
+shelfmark_container_volumes: []
 shelfmark_container_labels: {}
 shelfmark_container_quadlet_options: []

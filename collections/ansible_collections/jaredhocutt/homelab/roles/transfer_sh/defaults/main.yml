@@ -21,8 +21,10 @@ transfer_sh_purge_interval: 24
 transfer_sh_max_upload_size: 5242880
 
 transfer_sh_secrets: {}
+transfer_sh_volumes: []
 
 transfer_sh_container_env: {}
 transfer_sh_container_secrets: []
+transfer_sh_container_volumes: []
 transfer_sh_container_labels: {}
 transfer_sh_container_quadlet_options: []

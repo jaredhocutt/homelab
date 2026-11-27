@@ -48,6 +48,37 @@ immich_postgres_container_secrets_defaults:
 immich_redis_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+immich_volumes_defaults:
+  - name: "{{ immich_volume_data }}"
+    options: "{{ immich_volume_data_options | default(omit) }}"
+  - name: "{{ immich_machine_learning_volume_cache }}"
+    options: "{{ immich_machine_learning_volume_cache_options | default(omit) }}"
+  - name: "{{ immich_postgres_volume_data }}"
+    options: "{{ immich_postgres_volume_data_options | default(omit) }}"
+  - name: "{{ immich_redis_volume_data }}"
+    options: "{{ immich_redis_volume_data_options | default(omit) }}"
+
+immich_volumes_combined: >-
+  {{ immich_volumes_defaults
+  + immich_volumes }}
+
+immich_container_volumes_defaults:
+  - "{{ immich_volume_data }}.volume:/data"
+  - /etc/localtime:/etc/localtime:ro
+
+immich_machine_learning_container_volumes_defaults:
+  - "{{ immich_machine_learning_volume_cache }}.volume:/cache"
+
+immich_postgres_container_volumes_defaults:
+  - "{{ immich_postgres_volume_data }}.volume:/var/lib/postgresql/data"
+
+immich_redis_container_volumes_defaults:
+  - "{{ immich_redis_volume_data }}.volume:/data"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

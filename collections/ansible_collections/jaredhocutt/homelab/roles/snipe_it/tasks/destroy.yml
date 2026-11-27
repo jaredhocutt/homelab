@@ -9,8 +9,6 @@
   loop:
     - "{{ snipe_it_name }}.service"
     - "{{ snipe_it_name }}-mariadb.service"
-    - "{{ snipe_it_volume_data }}-volume.service"
-    - "{{ snipe_it_mariadb_volume_data }}-volume.service"
     - "{{ snipe_it_name }}-network.service"
 
 - name: Destroy containers
@@ -29,15 +27,6 @@
   become: true
   no_log: true
   loop: "{{ snipe_it_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ snipe_it_volume_data }}"
-    - "{{ snipe_it_mariadb_volume_data }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -61,9 +50,14 @@
   loop:
     - "{{ snipe_it_name }}.container"
     - "{{ snipe_it_name }}-mariadb.container"
-    - "{{ snipe_it_volume_data }}.volume"
-    - "{{ snipe_it_mariadb_volume_data }}.volume"
     - "{{ snipe_it_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ snipe_it_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

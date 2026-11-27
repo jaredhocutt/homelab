@@ -22,6 +22,21 @@ convertx_container_secrets_defaults:
   - convertx_jwt_secret,type=env,target=JWT_SECRET
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+convertx_volumes_defaults:
+  - name: "{{ convertx_volume_data }}"
+    options: "{{ convertx_volume_data_options | default(omit) }}"
+
+convertx_volumes_combined: >-
+  {{ convertx_volumes_defaults
+  + convertx_volumes }}
+
+convertx_container_volumes_defaults:
+  - "{{ convertx_volume_data }}.volume:/app/data"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

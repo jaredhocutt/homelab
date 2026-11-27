@@ -20,6 +20,21 @@ open_webui_secrets_combined: >-
 open_webui_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+open_webui_volumes_defaults:
+  - name: "{{ open_webui_volume_data }}"
+    options: "{{ open_webui_volume_data_options | default(omit) }}"
+
+open_webui_volumes_combined: >-
+  {{ open_webui_volumes_defaults
+  + open_webui_volumes }}
+
+open_webui_container_volumes_defaults:
+  - "{{ open_webui_volume_data }}.volume:/app/backend/data"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

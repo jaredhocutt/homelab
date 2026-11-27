@@ -30,6 +30,23 @@ changedetection_container_secrets_defaults: []
 changedetection_browser_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+changedetection_volumes_defaults:
+  - name: "{{ changedetection_volume_data }}"
+    options: "{{ changedetection_volume_data_options | default(omit) }}"
+
+changedetection_volumes_combined: >-
+  {{ changedetection_volumes_defaults
+  + changedetection_volumes }}
+
+changedetection_container_volumes_defaults:
+  - "{{ changedetection_volume_data }}.volume:/datastore"
+
+changedetection_browser_container_volumes_defaults: []
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

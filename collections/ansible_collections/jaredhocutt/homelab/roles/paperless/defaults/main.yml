@@ -36,34 +36,41 @@ paperless_ai_ports:
   - 3000:3000
 
 paperless_secrets: {}
+paperless_volumes: []
 
 paperless_container_env: {}
 paperless_container_secrets: []
+paperless_container_volumes: []
 paperless_container_labels: {}
 paperless_container_quadlet_options: []
 
 paperless_postgres_container_env: {}
 paperless_postgres_container_secrets: []
+paperless_postgres_container_volumes: []
 paperless_postgres_container_labels: {}
 paperless_postgres_container_quadlet_options: []
 
 paperless_redis_container_env: {}
 paperless_redis_container_secrets: []
+paperless_redis_container_volumes: []
 paperless_redis_container_labels: {}
 paperless_redis_container_quadlet_options: []
 
 paperless_gotenberg_container_env: {}
 paperless_gotenberg_container_secrets: []
+paperless_gotenberg_container_volumes: []
 paperless_gotenberg_container_labels: {}
 paperless_gotenberg_container_quadlet_options: []
 
 paperless_tika_container_env: {}
 paperless_tika_container_secrets: []
+paperless_tika_container_volumes: []
 paperless_tika_container_labels: {}
 paperless_tika_container_quadlet_options: []
 
 paperless_ai_container_env: {}
 paperless_ai_container_secrets: []
+paperless_ai_container_volumes: []
 paperless_ai_container_labels: {}
 paperless_ai_container_quadlet_options: []
 

@@ -20,6 +20,20 @@ do_agent_secrets_combined: >-
 do_agent_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+do_agent_volumes_defaults: []
+
+do_agent_volumes_combined: >-
+  {{ do_agent_volumes_defaults
+  + do_agent_volumes }}
+
+do_agent_container_volumes_defaults:
+  - /proc:/host/proc:ro
+  - /sys:/host/sys:ro
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

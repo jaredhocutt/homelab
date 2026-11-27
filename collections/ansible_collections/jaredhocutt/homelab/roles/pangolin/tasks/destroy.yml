@@ -10,11 +10,6 @@
     - "{{ pangolin_name }}.service"
     - "{{ pangolin_name }}-gerbil.service"
     - "{{ pangolin_name }}-traefik.service"
-    - "{{ pangolin_volume_config }}-volume.service"
-    - "{{ pangolin_gerbil_volume_config }}-volume.service"
-    - "{{ pangolin_traefik_volume_config }}-volume.service"
-    - "{{ pangolin_traefik_volume_letsencrypt }}-volume.service"
-    - "{{ pangolin_traefik_volume_logs }}-volume.service"
     - "{{ pangolin_name }}-network.service"
 
 - name: Destroy containers
@@ -35,18 +30,6 @@
   no_log: true
   loop: "{{ pangolin_secrets_combined | dict2items }}"
 
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ pangolin_volume_config }}"
-    - "{{ pangolin_gerbil_volume_config }}"
-    - "{{ pangolin_traefik_volume_config }}"
-    - "{{ pangolin_traefik_volume_letsencrypt }}"
-    - "{{ pangolin_traefik_volume_logs }}"
-
 - name: Destroy network
   containers.podman.podman_network:
     name: "{{ pangolin_name }}"
@@ -62,12 +45,14 @@
     - "{{ pangolin_name }}.container"
     - "{{ pangolin_name }}-gerbil.container"
     - "{{ pangolin_name }}-traefik.container"
-    - "{{ pangolin_volume_config }}.volume"
-    - "{{ pangolin_gerbil_volume_config }}.volume"
-    - "{{ pangolin_traefik_volume_config }}.volume"
-    - "{{ pangolin_traefik_volume_letsencrypt }}.volume"
-    - "{{ pangolin_traefik_volume_logs }}.volume"
     - "{{ pangolin_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ pangolin_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

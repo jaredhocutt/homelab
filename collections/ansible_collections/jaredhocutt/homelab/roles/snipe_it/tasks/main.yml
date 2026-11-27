@@ -38,11 +38,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ snipe_it_volume_data }}"
-      options: "{{ snipe_it_volume_data_options | default(omit) }}"
-    - name: "{{ snipe_it_mariadb_volume_data }}"
-      options: "{{ snipe_it_mariadb_volume_data_options | default(omit) }}"
+  loop: "{{ snipe_it_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 - name: Create secrets
   containers.podman.podman_secret:
@@ -60,8 +58,7 @@
     network: "{{ snipe_it_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='mariadb') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='mariadb') }}"
-    volumes:
-      - "{{ snipe_it_mariadb_volume_data }}.volume:/var/lib/mysql"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='mariadb') }}"
     healthcheck_interval: 5s
     healthcheck_retries: 5
     healthcheck_timeout: 1s
@@ -84,8 +81,7 @@
       - "{{ snipe_it_traefik_enable | ternary(snipe_it_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
-    volumes:
-      - "{{ snipe_it_volume_data }}.volume:/var/lib/snipeit"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ snipe_it_traefik_enable | ternary(omit, snipe_it_ports) }}"
     healthcheck_interval: 30s
     healthcheck_retries: 3

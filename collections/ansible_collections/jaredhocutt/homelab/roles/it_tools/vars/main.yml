@@ -20,6 +20,18 @@ it_tools_secrets_combined: >-
 it_tools_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+it_tools_volumes_defaults: []
+
+it_tools_volumes_combined: >-
+  {{ it_tools_volumes_defaults
+  + it_tools_volumes }}
+
+it_tools_container_volumes_defaults: []
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

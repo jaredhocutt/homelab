@@ -40,6 +40,32 @@ board_game_tracker_postgres_container_secrets_defaults:
   - board_game_tracker_postgres_password,type=env,target=POSTGRES_PASSWORD
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+board_game_tracker_volumes_defaults:
+  - name: "{{ board_game_tracker_volume_images }}"
+    options: "{{ board_game_tracker_volume_images_options | default(omit) }}"
+  - name: "{{ board_game_tracker_volume_logs }}"
+    options: "{{ board_game_tracker_volume_logs_options | default(omit) }}"
+  - name: "{{ board_game_tracker_volume_manuals }}"
+    options: "{{ board_game_tracker_volume_manuals_options | default(omit) }}"
+  - name: "{{ board_game_tracker_postgres_volume_data }}"
+    options: "{{ board_game_tracker_postgres_volume_data_options | default(omit) }}"
+
+board_game_tracker_volumes_combined: >-
+  {{ board_game_tracker_volumes_defaults
+  + board_game_tracker_volumes }}
+
+board_game_tracker_container_volumes_defaults:
+  - "{{ board_game_tracker_volume_images }}.volume:/app/images"
+  - "{{ board_game_tracker_volume_logs }}.volume:/app/logs"
+  - "{{ board_game_tracker_volume_manuals }}.volume:/app/manuals"
+
+board_game_tracker_postgres_container_volumes_defaults:
+  - "{{ board_game_tracker_postgres_volume_data }}.volume:/var/lib/postgresql/data"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

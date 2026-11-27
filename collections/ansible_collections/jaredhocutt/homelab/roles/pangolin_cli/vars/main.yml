@@ -21,6 +21,18 @@ pangolin_cli_secrets_combined: >-
 pangolin_cli_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+pangolin_cli_volumes_defaults: []
+
+pangolin_cli_volumes_combined: >-
+  {{ pangolin_cli_volumes_defaults
+  + pangolin_cli_volumes }}
+
+pangolin_cli_container_volumes_defaults: []
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

@@ -42,15 +42,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ immich_volume_data }}"
-      options: "{{ immich_volume_data_options | default(omit) }}"
-    - name: "{{ immich_machine_learning_volume_cache }}"
-      options: "{{ immich_machine_learning_volume_cache_options | default(omit) }}"
-    - name: "{{ immich_postgres_volume_data }}"
-      options: "{{ immich_postgres_volume_data_options | default(omit) }}"
-    - name: "{{ immich_redis_volume_data }}"
-      options: "{{ immich_redis_volume_data_options | default(omit) }}"
+  loop: "{{ immich_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 - name: Create secrets
   containers.podman.podman_secret:
@@ -68,8 +62,7 @@
     network: "{{ immich_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='postgres') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='postgres') }}"
-    volumes:
-      - "{{ immich_postgres_volume_data }}.volume:/var/lib/postgresql/data"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='postgres') }}"
     shm_size: 128mb
     healthcheck_interval: 30s
     healthcheck_retries: 5
@@ -92,8 +85,7 @@
     network: "{{ immich_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='redis') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='redis') }}"
-    volumes:
-      - "{{ immich_redis_volume_data }}.volume:/data"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='redis') }}"
     healthcheck_interval: 30s
     healthcheck_retries: 5
     healthcheck_start_period: 20s
@@ -115,8 +107,7 @@
     network: "{{ immich_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='machine_learning') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='machine_learning') }}"
-    volumes:
-      - "{{ immich_machine_learning_volume_cache }}.volume:/cache"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='machine_learning') }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='machine_learning') }}"
     quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='machine_learning') }}"
@@ -133,9 +124,7 @@
       - "{{ immich_traefik_enable | ternary(immich_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
-    volumes:
-      - "{{ immich_volume_data }}.volume:/data"
-      - /etc/localtime:/etc/localtime:ro
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ immich_traefik_enable | ternary(omit, immich_ports) }}"
     healthcheck_interval: 30s
     healthcheck_retries: 5

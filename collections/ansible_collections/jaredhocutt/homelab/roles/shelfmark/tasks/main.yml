@@ -36,11 +36,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ shelfmark_volume_config }}"
-      options: "{{ shelfmark_volume_config_options | default(omit) }}"
-    - name: "{{ shelfmark_volume_books }}"
-      options: "{{ shelfmark_volume_books_options | default(omit) }}"
+  loop: "{{ shelfmark_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 - name: Create secrets
   containers.podman.podman_secret:
@@ -62,9 +60,7 @@
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
     security_opt:
       - label=level:s0
-    volumes:
-      - "{{ shelfmark_volume_config }}.volume:/config"
-      - "{{ shelfmark_volume_books }}.volume:/books:z"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ shelfmark_traefik_enable | ternary(omit, shelfmark_ports) }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"

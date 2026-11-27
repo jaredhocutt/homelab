@@ -67,6 +67,36 @@ n8n_runners_container_secrets_defaults:
   - n8n_runners_auth_token,type=env,target=N8N_RUNNERS_AUTH_TOKEN
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+n8n_volumes_defaults:
+  - name: "{{ n8n_volume_data }}"
+    options: "{{ n8n_volume_data_options | default(omit) }}"
+  - name: "{{ n8n_postgres_volume_data }}"
+    options: "{{ n8n_postgres_volume_data_options | default(omit) }}"
+  - name: "{{ n8n_redis_volume_data }}"
+    options: "{{ n8n_redis_volume_data_options | default(omit) }}"
+
+n8n_volumes_combined: >-
+  {{ n8n_volumes_defaults
+  + n8n_volumes }}
+
+n8n_container_volumes_defaults:
+  - "{{ n8n_volume_data }}.volume:/home/node/.n8n"
+
+n8n_worker_container_volumes_defaults:
+  - "{{ n8n_volume_data }}.volume:/home/node/.n8n"
+
+n8n_postgres_container_volumes_defaults:
+  - "{{ n8n_postgres_volume_data }}.volume:/var/lib/postgresql/data"
+
+n8n_redis_container_volumes_defaults:
+  - "{{ n8n_redis_volume_data }}.volume:/data"
+
+n8n_runners_container_volumes_defaults: []
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

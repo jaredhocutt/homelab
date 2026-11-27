@@ -33,6 +33,13 @@
   loop:
     - "{{ do_agent_name }}.container"
 
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ do_agent_volumes_combined | map(attribute='name') | list }}"
+
 - name: Reload systemd daemon
   ansible.builtin.systemd:
     daemon_reload: true

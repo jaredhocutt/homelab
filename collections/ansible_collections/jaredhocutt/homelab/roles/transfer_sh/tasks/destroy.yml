@@ -8,7 +8,6 @@
   failed_when: false
   loop:
     - "{{ transfer_sh_name }}.service"
-    - "{{ transfer_sh_volume_transfers }}-volume.service"
     - "{{ transfer_sh_name }}-network.service"
 
 - name: Destroy containers
@@ -26,14 +25,6 @@
   become: true
   no_log: true
   loop: "{{ transfer_sh_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ transfer_sh_volume_transfers }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -56,8 +47,14 @@
   become: true
   loop:
     - "{{ transfer_sh_name }}.container"
-    - "{{ transfer_sh_volume_transfers }}.volume"
     - "{{ transfer_sh_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ transfer_sh_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

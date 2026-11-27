@@ -24,19 +24,23 @@ tracearr_ports:
   - 3000:3000
 
 tracearr_secrets: {}
+tracearr_volumes: []
 
 tracearr_container_env: {}
 tracearr_container_secrets: []
+tracearr_container_volumes: []
 tracearr_container_labels: {}
 tracearr_container_quadlet_options: []
 
 tracearr_timescaledb_container_env: {}
 tracearr_timescaledb_container_secrets: []
+tracearr_timescaledb_container_volumes: []
 tracearr_timescaledb_container_labels: {}
 tracearr_timescaledb_container_quadlet_options: []
 
 tracearr_redis_container_env: {}
 tracearr_redis_container_secrets: []
+tracearr_redis_container_volumes: []
 tracearr_redis_container_labels: {}
 tracearr_redis_container_quadlet_options: []
 

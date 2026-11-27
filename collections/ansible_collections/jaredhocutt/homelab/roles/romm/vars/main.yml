@@ -41,6 +41,38 @@ romm_mariadb_container_secrets_defaults:
   - romm_mariadb_password,type=env,target=MARIADB_PASSWORD
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+romm_volumes_defaults:
+  - name: "{{ romm_volume_resources }}"
+    options: "{{ romm_volume_resources_options | default(omit) }}"
+  - name: "{{ romm_volume_assets }}"
+    options: "{{ romm_volume_assets_options | default(omit) }}"
+  - name: "{{ romm_volume_config }}"
+    options: "{{ romm_volume_config_options | default(omit) }}"
+  - name: "{{ romm_volume_redis_data }}"
+    options: "{{ romm_volume_redis_data_options | default(omit) }}"
+  - name: "{{ romm_volume_library }}"
+    options: "{{ romm_volume_library_options | default(omit) }}"
+  - name: "{{ romm_mariadb_volume_data }}"
+    options: "{{ romm_mariadb_volume_data_options | default(omit) }}"
+
+romm_volumes_combined: >-
+  {{ romm_volumes_defaults
+  + romm_volumes }}
+
+romm_container_volumes_defaults:
+  - "{{ romm_volume_resources }}.volume:/romm/resources"
+  - "{{ romm_volume_assets }}.volume:/romm/assets"
+  - "{{ romm_volume_config }}.volume:/romm/config"
+  - "{{ romm_volume_redis_data }}.volume:/redis-data"
+  - "{{ romm_volume_library }}.volume:/romm/library:z"
+
+romm_mariadb_container_volumes_defaults:
+  - "{{ romm_mariadb_volume_data }}.volume:/var/lib/mysql"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

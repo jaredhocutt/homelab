@@ -22,13 +22,16 @@ board_game_tracker_ports:
   - 5444:5444
 
 board_game_tracker_secrets: {}
+board_game_tracker_volumes: []
 
 board_game_tracker_container_env: {}
 board_game_tracker_container_secrets: []
+board_game_tracker_container_volumes: []
 board_game_tracker_container_labels: {}
 board_game_tracker_container_quadlet_options: []
 
 board_game_tracker_postgres_container_env: {}
 board_game_tracker_postgres_container_secrets: []
+board_game_tracker_postgres_container_volumes: []
 board_game_tracker_postgres_container_labels: {}
 board_game_tracker_postgres_container_quadlet_options: []

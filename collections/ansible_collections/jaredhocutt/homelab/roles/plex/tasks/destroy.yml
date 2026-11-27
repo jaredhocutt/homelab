@@ -25,7 +25,15 @@
   no_log: true
   loop: "{{ plex_secrets_combined | dict2items }}"
 
-- name: Cleanup container quadlet files
+- name: Remove firewalld service
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.server_setup
+    tasks_from: firewalld_service_remove
+  vars:
+    server_setup_firewalld_service_name: "{{ plex_name }}"
+  when: plex_firewalld_enable
+
+- name: Cleanup quadlet files
   ansible.builtin.file:
     path: /etc/containers/systemd/{{ item }}
     state: absent
@@ -39,14 +47,6 @@
     tasks_from: destroy_volumes
   vars:
     podman_destroy_volumes: "{{ plex_volumes_combined | map(attribute='name') | list }}"
-
-- name: Remove plex from firewalld
-  ansible.builtin.include_role:
-    name: jaredhocutt.homelab.server_setup
-    tasks_from: firewalld_service_remove
-  vars:
-    server_setup_firewalld_service_name: "{{ plex_name }}"
-  when: plex_firewalld_enable
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

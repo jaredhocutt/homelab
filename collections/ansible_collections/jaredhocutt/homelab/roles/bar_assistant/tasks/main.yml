@@ -42,13 +42,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ bar_assistant_volume_data }}"
-      options: "{{ bar_assistant_volume_data_options | default(omit) }}"
-    - name: "{{ bar_assistant_redis_volume_data }}"
-      options: "{{ bar_assistant_redis_volume_data_options | default(omit) }}"
-    - name: "{{ bar_assistant_meilisearch_volume_data }}"
-      options: "{{ bar_assistant_meilisearch_volume_data_options | default(omit) }}"
+  loop: "{{ bar_assistant_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 - name: Create secrets
   containers.podman.podman_secret:
@@ -66,8 +62,7 @@
     network: "{{ bar_assistant_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='redis') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='redis') }}"
-    volumes:
-      - "{{ bar_assistant_redis_volume_data }}.volume:/data"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='redis') }}"
     healthcheck_interval: 30s
     healthcheck_retries: 5
     healthcheck_start_period: 20s
@@ -91,8 +86,7 @@
       - "{{ bar_assistant_traefik_enable | ternary(bar_assistant_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='meilisearch') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='meilisearch') }}"
-    volumes:
-      - "{{ bar_assistant_meilisearch_volume_data }}.volume:/meili_data"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='meilisearch') }}"
     publish: "{{ bar_assistant_traefik_enable | ternary(omit, bar_assistant_meilisearch_ports) }}"
     healthcheck_interval: 30s
     healthcheck_retries: 5
@@ -117,8 +111,7 @@
       - "{{ bar_assistant_traefik_enable | ternary(bar_assistant_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
-    volumes:
-      - "{{ bar_assistant_volume_data }}.volume:/var/www/cocktails/storage/bar-assistant"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ bar_assistant_traefik_enable | ternary(omit, bar_assistant_ports) }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"
@@ -136,6 +129,7 @@
       - "{{ bar_assistant_traefik_enable | ternary(bar_assistant_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='salt_rim') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='salt_rim') }}"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='salt_rim') }}"
     publish: "{{ bar_assistant_traefik_enable | ternary(omit, bar_assistant_salt_rim_ports) }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='salt_rim') }}"
     quadlet_file_mode: "0600"

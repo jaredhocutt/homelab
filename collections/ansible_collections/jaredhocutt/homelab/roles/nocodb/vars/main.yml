@@ -38,6 +38,26 @@ nocodb_postgres_container_secrets_defaults:
   - nocodb_postgres_password,type=env,target=POSTGRES_PASSWORD
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+nocodb_volumes_defaults:
+  - name: "{{ nocodb_volume_data }}"
+    options: "{{ nocodb_volume_data_options | default(omit) }}"
+  - name: "{{ nocodb_postgres_volume_data }}"
+    options: "{{ nocodb_postgres_volume_data_options | default(omit) }}"
+
+nocodb_volumes_combined: >-
+  {{ nocodb_volumes_defaults
+  + nocodb_volumes }}
+
+nocodb_container_volumes_defaults:
+  - "{{ nocodb_volume_data }}.volume:/usr/app/data"
+
+nocodb_postgres_container_volumes_defaults:
+  - "{{ nocodb_postgres_volume_data }}.volume:/var/lib/postgresql/data"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

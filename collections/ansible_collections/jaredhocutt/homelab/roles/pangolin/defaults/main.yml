@@ -23,19 +23,23 @@ pangolin_gerbil_ports_extra: []
 pangolin_gerbil_ports: "{{ pangolin_gerbil_ports_defaults + pangolin_gerbil_ports_extra }}"
 
 pangolin_secrets: {}
+pangolin_volumes: []
 
 pangolin_container_env: {}
 pangolin_container_secrets: []
+pangolin_container_volumes: []
 pangolin_container_labels: {}
 pangolin_container_quadlet_options: []
 
 pangolin_gerbil_container_env: {}
 pangolin_gerbil_container_secrets: []
+pangolin_gerbil_container_volumes: []
 pangolin_gerbil_container_labels: {}
 pangolin_gerbil_container_quadlet_options: []
 
 pangolin_traefik_container_env: {}
 pangolin_traefik_container_secrets: []
+pangolin_traefik_container_volumes: []
 pangolin_traefik_container_labels: {}
 pangolin_traefik_container_quadlet_options: []
 

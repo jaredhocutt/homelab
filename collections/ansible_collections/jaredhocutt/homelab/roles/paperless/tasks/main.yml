@@ -46,21 +46,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ paperless_volume_data }}"
-      options: "{{ paperless_volume_data_options | default(omit) }}"
-    - name: "{{ paperless_volume_media }}"
-      options: "{{ paperless_volume_media_options | default(omit) }}"
-    - name: "{{ paperless_volume_export }}"
-      options: "{{ paperless_volume_export_options | default(omit) }}"
-    - name: "{{ paperless_volume_consume }}"
-      options: "{{ paperless_volume_consume_options | default(omit) }}"
-    - name: "{{ paperless_postgres_volume_data }}"
-      options: "{{ paperless_postgres_volume_data_options | default(omit) }}"
-    - name: "{{ paperless_redis_volume_data }}"
-      options: "{{ paperless_redis_volume_data_options | default(omit) }}"
-    - name: "{{ paperless_ai_volume_data }}"
-      options: "{{ paperless_ai_volume_data_options | default(omit) }}"
+  loop: "{{ paperless_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 - name: Create secrets
   containers.podman.podman_secret:
@@ -78,9 +66,7 @@
     network: "{{ paperless_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='postgres') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='postgres') }}"
-    volumes:
-      # Postgres 18+ keeps PGDATA in a versioned subdirectory of /var/lib/postgresql
-      - "{{ paperless_postgres_volume_data }}.volume:/var/lib/postgresql"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='postgres') }}"
     healthcheck_interval: 30s
     healthcheck_retries: 5
     healthcheck_start_period: 20s
@@ -102,8 +88,7 @@
     network: "{{ paperless_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='redis') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='redis') }}"
-    volumes:
-      - "{{ paperless_redis_volume_data }}.volume:/data"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='redis') }}"
     healthcheck_interval: 30s
     healthcheck_retries: 5
     healthcheck_start_period: 20s
@@ -125,6 +110,7 @@
     network: "{{ paperless_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='gotenberg') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='gotenberg') }}"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='gotenberg') }}"
     command: gotenberg --chromium-disable-javascript=true --chromium-allow-list='file:///tmp/.*'
     healthcheck_interval: 30s
     healthcheck_retries: 5
@@ -147,6 +133,7 @@
     network: "{{ paperless_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='tika') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='tika') }}"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='tika') }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='tika') }}"
     quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='tika') }}"
@@ -163,13 +150,8 @@
       - "{{ paperless_traefik_enable | ternary(paperless_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
-    volumes:
-      - "{{ paperless_volume_data }}.volume:/usr/src/paperless/data"
-      - "{{ paperless_volume_media }}.volume:/usr/src/paperless/media"
-      - "{{ paperless_volume_export }}.volume:/usr/src/paperless/export"
-      - "{{ paperless_volume_consume }}.volume:/usr/src/paperless/consume"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ paperless_traefik_enable | ternary(omit, paperless_ports) }}"
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     healthcheck_interval: 30s
     healthcheck_retries: 5
     healthcheck_start_period: 20s
@@ -177,6 +159,7 @@
     healthcheck: CMD-SHELL /usr/bin/curl -fs -S --max-time 2 http://localhost:8000
     healthcheck_failure_action: kill
     sdnotify: healthy
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     state: quadlet
@@ -192,8 +175,7 @@
       - "{{ paperless_traefik_enable | ternary(paperless_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='ai') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='ai') }}"
-    volumes:
-      - "{{ paperless_ai_volume_data }}.volume:/app/data"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='ai') }}"
     publish: "{{ paperless_traefik_enable | ternary(omit, paperless_ai_ports) }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='ai') }}"
     quadlet_file_mode: "0600"

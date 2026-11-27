@@ -19,8 +19,10 @@ radarr_ports:
   - 7878:7878
 
 radarr_secrets: {}
+radarr_volumes: []
 
 radarr_container_env: {}
 radarr_container_secrets: []
+radarr_container_volumes: []
 radarr_container_labels: {}
 radarr_container_quadlet_options: []

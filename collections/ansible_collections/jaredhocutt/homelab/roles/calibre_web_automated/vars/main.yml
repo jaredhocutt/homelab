@@ -20,6 +20,27 @@ calibre_web_automated_secrets_combined: >-
 calibre_web_automated_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+calibre_web_automated_volumes_defaults:
+  - name: "{{ calibre_web_automated_volume_config }}"
+    options: "{{ calibre_web_automated_volume_config_options | default(omit) }}"
+  - name: "{{ calibre_web_automated_volume_ingest }}"
+    options: "{{ calibre_web_automated_volume_ingest_options | default(omit) }}"
+  - name: "{{ calibre_web_automated_volume_library }}"
+    options: "{{ calibre_web_automated_volume_library_options | default(omit) }}"
+
+calibre_web_automated_volumes_combined: >-
+  {{ calibre_web_automated_volumes_defaults
+  + calibre_web_automated_volumes }}
+
+calibre_web_automated_container_volumes_defaults:
+  - "{{ calibre_web_automated_volume_config }}.volume:/config"
+  - "{{ calibre_web_automated_volume_ingest }}.volume:/cwa-book-ingest:z"
+  - "{{ calibre_web_automated_volume_library }}.volume:/calibre-library"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

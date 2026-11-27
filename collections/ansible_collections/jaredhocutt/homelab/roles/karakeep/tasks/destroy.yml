@@ -10,8 +10,6 @@
     - "{{ karakeep_name }}.service"
     - "{{ karakeep_name }}-meilisearch.service"
     - "{{ karakeep_name }}-browserless.service"
-    - "{{ karakeep_volume_data }}-volume.service"
-    - "{{ karakeep_meilisearch_volume_data }}-volume.service"
     - "{{ karakeep_name }}-network.service"
 
 - name: Destroy containers
@@ -31,15 +29,6 @@
   become: true
   no_log: true
   loop: "{{ karakeep_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ karakeep_volume_data }}"
-    - "{{ karakeep_meilisearch_volume_data }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -64,9 +53,14 @@
     - "{{ karakeep_name }}.container"
     - "{{ karakeep_name }}-meilisearch.container"
     - "{{ karakeep_name }}-browserless.container"
-    - "{{ karakeep_volume_data }}.volume"
-    - "{{ karakeep_meilisearch_volume_data }}.volume"
     - "{{ karakeep_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ karakeep_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

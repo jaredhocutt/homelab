@@ -23,6 +23,21 @@ transfer_sh_secrets_combined: >-
 transfer_sh_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+transfer_sh_volumes_defaults:
+  - name: "{{ transfer_sh_volume_transfers }}"
+    options: "{{ transfer_sh_volume_transfers_options | default(omit) }}"
+
+transfer_sh_volumes_combined: >-
+  {{ transfer_sh_volumes_defaults
+  + transfer_sh_volumes }}
+
+transfer_sh_container_volumes_defaults:
+  - "{{ transfer_sh_volume_transfers }}.volume:/transfers"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

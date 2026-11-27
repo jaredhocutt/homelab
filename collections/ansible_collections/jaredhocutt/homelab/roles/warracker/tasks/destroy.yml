@@ -9,8 +9,6 @@
   loop:
     - "{{ warracker_name }}.service"
     - "{{ warracker_name }}-postgres.service"
-    - "{{ warracker_volume_uploads }}-volume.service"
-    - "{{ warracker_postgres_volume_data }}-volume.service"
     - "{{ warracker_name }}-network.service"
 
 - name: Destroy containers
@@ -29,15 +27,6 @@
   become: true
   no_log: true
   loop: "{{ warracker_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ warracker_volume_uploads }}"
-    - "{{ warracker_postgres_volume_data }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -61,9 +50,14 @@
   loop:
     - "{{ warracker_name }}.container"
     - "{{ warracker_name }}-postgres.container"
-    - "{{ warracker_volume_uploads }}.volume"
-    - "{{ warracker_postgres_volume_data }}.volume"
     - "{{ warracker_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ warracker_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

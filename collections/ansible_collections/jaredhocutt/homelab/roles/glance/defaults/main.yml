@@ -17,8 +17,10 @@ glance_ports:
   - 8080:8080
 
 glance_secrets: {}
+glance_volumes: []
 
 glance_container_env: {}
 glance_container_secrets: []
+glance_container_volumes: []
 glance_container_labels: {}
 glance_container_quadlet_options: []

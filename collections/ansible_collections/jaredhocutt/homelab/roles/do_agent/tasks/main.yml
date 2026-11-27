@@ -10,6 +10,17 @@
     - image: "{{ do_agent_image }}"
       image_tag: "{{ do_agent_image_tag }}"
 
+- name: Create volumes
+  containers.podman.podman_volume:
+    name: "{{ item.name }}"
+    quadlet_options: "{{ item.options | default(omit) }}"
+    quadlet_file_mode: "0600"
+    state: quadlet
+  become: true
+  loop: "{{ do_agent_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
+
 - name: Create secrets
   containers.podman.podman_secret:
     name: "{{ item.key }}"
@@ -28,9 +39,7 @@
     network: host
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
-    volumes:
-      - /proc:/host/proc:ro
-      - /sys:/host/sys:ro
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"

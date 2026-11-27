@@ -38,17 +38,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ youtarr_volume_config }}"
-      options: "{{ youtarr_volume_config_options | default(omit) }}"
-    - name: "{{ youtarr_volume_jobs }}"
-      options: "{{ youtarr_volume_jobs_options | default(omit) }}"
-    - name: "{{ youtarr_volume_images }}"
-      options: "{{ youtarr_volume_images_options | default(omit) }}"
-    - name: "{{ youtarr_volume_media }}"
-      options: "{{ youtarr_volume_media_options | default(omit) }}"
-    - name: "{{ youtarr_mariadb_volume_data }}"
-      options: "{{ youtarr_mariadb_volume_data_options | default(omit) }}"
+  loop: "{{ youtarr_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 - name: Create secrets
   containers.podman.podman_secret:
@@ -66,8 +58,7 @@
     network: "{{ youtarr_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='mariadb') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='mariadb') }}"
-    volumes:
-      - "{{ youtarr_mariadb_volume_data }}.volume:/var/lib/mysql"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='mariadb') }}"
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     healthcheck_interval: 5s
     healthcheck_retries: 5
@@ -93,11 +84,7 @@
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
     security_opt:
       - label=level:s0
-    volumes:
-      - "{{ youtarr_volume_config }}.volume:/app/config"
-      - "{{ youtarr_volume_jobs }}.volume:/app/jobs"
-      - "{{ youtarr_volume_images }}.volume:/app/server/images"
-      - "{{ youtarr_volume_media }}.volume:{{ youtarr_media_path }}:z"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ youtarr_traefik_enable | ternary(omit, youtarr_ports) }}"
     healthcheck_interval: 30s
     healthcheck_retries: 3

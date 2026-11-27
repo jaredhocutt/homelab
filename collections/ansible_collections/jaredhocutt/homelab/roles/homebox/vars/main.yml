@@ -43,6 +43,26 @@ homebox_postgres_container_secrets_defaults:
   - homebox_postgres_password,type=env,target=POSTGRES_PASSWORD
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+homebox_volumes_defaults:
+  - name: "{{ homebox_volume_data }}"
+    options: "{{ homebox_volume_data_options | default(omit) }}"
+  - name: "{{ homebox_postgres_volume_data }}"
+    options: "{{ homebox_postgres_volume_data_options | default(omit) }}"
+
+homebox_volumes_combined: >-
+  {{ homebox_volumes_defaults
+  + homebox_volumes }}
+
+homebox_container_volumes_defaults:
+  - "{{ homebox_volume_data }}.volume:/data"
+
+homebox_postgres_container_volumes_defaults:
+  - "{{ homebox_postgres_volume_data }}.volume:/var/lib/postgresql/data"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

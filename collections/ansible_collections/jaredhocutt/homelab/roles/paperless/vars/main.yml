@@ -64,6 +64,50 @@ paperless_tika_container_secrets_defaults: []
 paperless_ai_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+paperless_volumes_defaults:
+  - name: "{{ paperless_volume_data }}"
+    options: "{{ paperless_volume_data_options | default(omit) }}"
+  - name: "{{ paperless_volume_media }}"
+    options: "{{ paperless_volume_media_options | default(omit) }}"
+  - name: "{{ paperless_volume_export }}"
+    options: "{{ paperless_volume_export_options | default(omit) }}"
+  - name: "{{ paperless_volume_consume }}"
+    options: "{{ paperless_volume_consume_options | default(omit) }}"
+  - name: "{{ paperless_postgres_volume_data }}"
+    options: "{{ paperless_postgres_volume_data_options | default(omit) }}"
+  - name: "{{ paperless_redis_volume_data }}"
+    options: "{{ paperless_redis_volume_data_options | default(omit) }}"
+  - name: "{{ paperless_ai_volume_data }}"
+    options: "{{ paperless_ai_volume_data_options | default(omit) }}"
+
+paperless_volumes_combined: >-
+  {{ paperless_volumes_defaults
+  + paperless_volumes }}
+
+paperless_container_volumes_defaults:
+  - "{{ paperless_volume_data }}.volume:/usr/src/paperless/data"
+  - "{{ paperless_volume_media }}.volume:/usr/src/paperless/media"
+  - "{{ paperless_volume_export }}.volume:/usr/src/paperless/export"
+  - "{{ paperless_volume_consume }}.volume:/usr/src/paperless/consume"
+
+paperless_postgres_container_volumes_defaults:
+  # Postgres 18+ keeps PGDATA in a versioned subdirectory of /var/lib/postgresql
+  - "{{ paperless_postgres_volume_data }}.volume:/var/lib/postgresql"
+
+paperless_redis_container_volumes_defaults:
+  - "{{ paperless_redis_volume_data }}.volume:/data"
+
+paperless_gotenberg_container_volumes_defaults: []
+
+paperless_tika_container_volumes_defaults: []
+
+paperless_ai_container_volumes_defaults:
+  - "{{ paperless_ai_volume_data }}.volume:/app/data"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

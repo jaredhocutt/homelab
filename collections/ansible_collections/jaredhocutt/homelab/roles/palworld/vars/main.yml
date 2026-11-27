@@ -30,6 +30,24 @@ palworld_secrets_combined: >-
 palworld_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+palworld_volumes_defaults:
+  - name: "{{ palworld_volume_saved }}"
+    options: "{{ palworld_volume_saved_options | default(omit) }}"
+  - name: "{{ palworld_volume_scripts }}"
+    options: "{{ palworld_volume_scripts_options | default(omit) }}"
+
+palworld_volumes_combined: >-
+  {{ palworld_volumes_defaults
+  + palworld_volumes }}
+
+palworld_container_volumes_defaults:
+  - "{{ palworld_volume_saved }}.volume:/pal/Package/Pal/Saved"
+  - "{{ palworld_volume_scripts }}.volume:/pal/scripts:ro"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

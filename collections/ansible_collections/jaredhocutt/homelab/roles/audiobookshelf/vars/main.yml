@@ -20,6 +20,30 @@ audiobookshelf_secrets_combined: >-
 audiobookshelf_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+audiobookshelf_volumes_defaults:
+  - name: "{{ audiobookshelf_volume_config }}"
+    options: "{{ audiobookshelf_volume_config_options | default(omit) }}"
+  - name: "{{ audiobookshelf_volume_metadata }}"
+    options: "{{ audiobookshelf_volume_metadata_options | default(omit) }}"
+  - name: "{{ audiobookshelf_volume_audiobooks }}"
+    options: "{{ audiobookshelf_volume_audiobooks_options | default(omit) }}"
+  - name: "{{ audiobookshelf_volume_podcasts }}"
+    options: "{{ audiobookshelf_volume_podcasts_options | default(omit) }}"
+
+audiobookshelf_volumes_combined: >-
+  {{ audiobookshelf_volumes_defaults
+  + audiobookshelf_volumes }}
+
+audiobookshelf_container_volumes_defaults:
+  - "{{ audiobookshelf_volume_config }}.volume:/config"
+  - "{{ audiobookshelf_volume_metadata }}.volume:/metadata"
+  - "{{ audiobookshelf_volume_audiobooks }}.volume:/audiobooks"
+  - "{{ audiobookshelf_volume_podcasts }}.volume:/podcasts"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

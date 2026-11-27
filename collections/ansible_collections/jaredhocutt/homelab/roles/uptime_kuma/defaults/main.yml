@@ -17,8 +17,10 @@ uptime_kuma_ports:
   - 3001:3001
 
 uptime_kuma_secrets: {}
+uptime_kuma_volumes: []
 
 uptime_kuma_container_env: {}
 uptime_kuma_container_secrets: []
+uptime_kuma_container_volumes: []
 uptime_kuma_container_labels: {}
 uptime_kuma_container_quadlet_options: []

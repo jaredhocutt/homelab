@@ -9,7 +9,6 @@
   loop:
     - "{{ profilarr_name }}.service"
     - "{{ profilarr_name }}-parser.service"
-    - "{{ profilarr_volume_config }}-volume.service"
     - "{{ profilarr_name }}-network.service"
 
 - name: Destroy containers
@@ -28,14 +27,6 @@
   become: true
   no_log: true
   loop: "{{ profilarr_secrets_combined | dict2items }}"
-
-- name: Destroy volumes
-  containers.podman.podman_volume:
-    name: "{{ item }}"
-    state: absent
-  become: true
-  loop:
-    - "{{ profilarr_volume_config }}"
 
 - name: Detach traefik from proxy network
   ansible.builtin.include_role:
@@ -59,8 +50,14 @@
   loop:
     - "{{ profilarr_name }}.container"
     - "{{ profilarr_name }}-parser.container"
-    - "{{ profilarr_volume_config }}.volume"
     - "{{ profilarr_name }}.network"
+
+- name: Destroy volumes
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.podman
+    tasks_from: destroy_volumes
+  vars:
+    podman_destroy_volumes: "{{ profilarr_volumes_combined | map(attribute='name') | list }}"
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:

@@ -59,6 +59,26 @@ snipe_it_mariadb_container_secrets_defaults:
   - snipe_it_mariadb_password,type=env,target=MYSQL_PASSWORD
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+snipe_it_volumes_defaults:
+  - name: "{{ snipe_it_volume_data }}"
+    options: "{{ snipe_it_volume_data_options | default(omit) }}"
+  - name: "{{ snipe_it_mariadb_volume_data }}"
+    options: "{{ snipe_it_mariadb_volume_data_options | default(omit) }}"
+
+snipe_it_volumes_combined: >-
+  {{ snipe_it_volumes_defaults
+  + snipe_it_volumes }}
+
+snipe_it_container_volumes_defaults:
+  - "{{ snipe_it_volume_data }}.volume:/var/lib/snipeit"
+
+snipe_it_mariadb_container_volumes_defaults:
+  - "{{ snipe_it_mariadb_volume_data }}.volume:/var/lib/mysql"
+
+###############################################################################
 # Container Labels
 ###############################################################################
 

@@ -38,15 +38,9 @@
     quadlet_file_mode: "0600"
     state: quadlet
   become: true
-  loop:
-    - name: "{{ board_game_tracker_volume_images }}"
-      options: "{{ board_game_tracker_volume_images_options | default(omit) }}"
-    - name: "{{ board_game_tracker_volume_logs }}"
-      options: "{{ board_game_tracker_volume_logs_options | default(omit) }}"
-    - name: "{{ board_game_tracker_volume_manuals }}"
-      options: "{{ board_game_tracker_volume_manuals_options | default(omit) }}"
-    - name: "{{ board_game_tracker_postgres_volume_data }}"
-      options: "{{ board_game_tracker_postgres_volume_data_options | default(omit) }}"
+  loop: "{{ board_game_tracker_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 - name: Create secrets
   containers.podman.podman_secret:
@@ -64,8 +58,7 @@
     network: "{{ board_game_tracker_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='postgres') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='postgres') }}"
-    volumes:
-      - "{{ board_game_tracker_postgres_volume_data }}.volume:/var/lib/postgresql/data"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='postgres') }}"
     healthcheck_interval: 30s
     healthcheck_retries: 5
     healthcheck_start_period: 20s
@@ -89,10 +82,7 @@
       - "{{ board_game_tracker_traefik_enable | ternary(board_game_tracker_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
-    volumes:
-      - "{{ board_game_tracker_volume_images }}.volume:/app/images"
-      - "{{ board_game_tracker_volume_logs }}.volume:/app/logs"
-      - "{{ board_game_tracker_volume_manuals }}.volume:/app/manuals"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ board_game_tracker_traefik_enable | ternary(omit, board_game_tracker_ports) }}"
     healthcheck_interval: 30s
     healthcheck_retries: 3

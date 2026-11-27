@@ -21,6 +21,18 @@ blaze_secrets_combined: >-
 blaze_container_secrets_defaults: []
 
 ###############################################################################
+# Volumes
+###############################################################################
+
+blaze_volumes_defaults: []
+
+blaze_volumes_combined: >-
+  {{ blaze_volumes_defaults
+  + blaze_volumes }}
+
+blaze_container_volumes_defaults: []
+
+###############################################################################
 # Container Labels
 ###############################################################################
 
