@@ -91,7 +91,10 @@
     healthcheck_retries: 3
     healthcheck_start_period: 60s
     healthcheck_timeout: 10s
-    healthcheck: CMD-SHELL curl -fsS http://localhost/health || exit 1
+    # Snipe-IT v8.8.4 answers /health with 400 for Host: localhost and 200 for
+    # the APP_URL host, so the check sends the APP_URL host. No space after
+    # "Host:" keeps the value free of quotes in the generated HealthCmd= line.
+    healthcheck: CMD-SHELL curl -fsS -H Host:{{ snipe_it_traefik_host }} http://localhost/health || exit 1
     healthcheck_failure_action: kill
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"
