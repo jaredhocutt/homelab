@@ -32,6 +32,7 @@ package = false
 [tool.taskipy.tasks]
 check-image-tags = { cmd = "./scripts/check_image_tags.py", cwd = "." }
 duplicate-role = { cmd = "./scripts/duplicate_role.sh", cwd = "." }
+lint = { cmd = "./scripts/ansible_lint.sh", cwd = "." }
 molecule = { cmd = "uv run molecule", cwd = "collections/ansible_collections/jaredhocutt/homelab" }
 open-role-files = { cmd = "./scripts/open_role_files.sh", cwd = "." }
 vault-edit = "ansible-vault edit"

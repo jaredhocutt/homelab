@@ -1,4 +1,6 @@
 {
+  // Lints with a dummy vault password, so no Bitwarden calls; see the script's header.
+  "ansible.validation.lint.path": "./scripts/ansible_lint.sh",
   "files.exclude": {
     "**/collections/ansible_collections/ansible*": true,
     "**/collections/ansible_collections/bitwarden*": true,

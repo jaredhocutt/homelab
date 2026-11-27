@@ -28,7 +28,7 @@ Always run from the repo root unless noted.
   - `kickstart.yml` runs against all hosts, but renders each host's kickstart file on localhost.
 - Target one role on a host: append `--tags <role_name>` (every role import in the playbooks is tagged with the role's short name).
 - Limit to a host: `--limit <host>` (hosts defined in `inventory/hosts.yml`).
-- Lint: `uv run ansible-lint`.
+- Lint: `uv run task lint` (takes `ansible-lint` arguments, e.g. a path). It runs `scripts/ansible_lint.sh`, which exports a dummy `ANSIBLE_VAULT_PASSWORD` so lint never calls Bitwarden: syntax checks decrypt nothing, and ansible-lint reads vaulted files with its own hard-coded dummy password, so `vault.yml` is never linted either way. A bare `uv run ansible-lint` makes every parallel syntax check call `bws` and can hit Bitwarden's rate limit. The VS Code Ansible extension uses the same script through `ansible.validation.lint.path` in `.vscode/settings.json`. `.ansible-lint` excludes `.claude/`, where Claude Code's worktrees (full repo copies) live.
 - Edit a vault file: `uv run task vault-edit <path>` (uses `$EDITOR`; set it inline to override, e.g. `EDITOR='code --wait' uv run task vault-edit <path>`).
 - Check for newer container image tags: `uv run task check-image-tags [<file-or-dir>]`, e.g. `inventory/host_vars/apps` to check every app file (with no argument, an interactive picker over the `host_vars` / `group_vars` entries; reads `*_image_tag:` lines whose trailing comment is a `skopeo list-tags … | jq …` pipeline, and reports each update's `file:line`).
 - Open all files for a role in VS Code: `uv run task open-role-files <role>`.

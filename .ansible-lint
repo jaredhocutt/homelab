@@ -2,8 +2,12 @@
 # Only lint this repo's own code. Galaxy collections from
 # collections/requirements.yml are installed next to jaredhocutt.homelab (and
 # git-ignored), so without these excludes ansible-lint walks all of them.
+#
+# .claude/ holds Claude Code's git worktrees, each a full copy of the repo, so
+# linting them repeats every check (and every vault password lookup).
 exclude_paths:
   - .ansible/
+  - .claude/
   - collections/ansible_collections/ansible/
   - collections/ansible_collections/bitwarden/
   - collections/ansible_collections/community/
