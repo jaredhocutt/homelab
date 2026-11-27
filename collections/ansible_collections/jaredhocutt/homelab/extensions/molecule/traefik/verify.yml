@@ -39,6 +39,9 @@
           - "'/run/podman/podman.sock:/var/run/docker.sock' in (container_quadlet.content | b64decode)"
           - "'80:80' in (container_quadlet.content | b64decode)"
           - "'443:443' in (container_quadlet.content | b64decode)"
+          # TLS on the entrypoint without a resolver, so routers use the default certificate
+          - "'--entrypoints.websecure.http.tls=true' in (container_quadlet.content | b64decode)"
+          - "'certresolver' not in (container_quadlet.content | b64decode | lower)"
 
     - name: Get certs volume info
       containers.podman.podman_volume_info:
@@ -74,11 +77,24 @@
         path: "{{ dynamic_volume_info.volumes[0].Mountpoint }}/tls.yaml"
       register: tls_yaml
 
-    - name: Assert tls.yaml was copied with the expected mode
+    - name: Assert tls.yaml was created with the expected mode
       ansible.builtin.assert:
         that:
           - tls_yaml.stat.exists
           - tls_yaml.stat.mode == "0600"
+
+    - name: Read tls.yaml
+      ansible.builtin.slurp:
+        src: "{{ dynamic_volume_info.volumes[0].Mountpoint }}/tls.yaml"
+      register: tls_yaml_content
+
+    # Molecule sets no traefik_tls_default_cert_resolver, so there's no ACME
+    # default certificate, only the self-signed one
+    - name: Assert tls.yaml has the self-signed certificate and no default store
+      ansible.builtin.assert:
+        that:
+          - (tls_yaml_content.content | b64decode | from_yaml).tls.certificates[0].certFile == '/certs/local.crt'
+          - "'stores' not in (tls_yaml_content.content | b64decode | from_yaml).tls"
 
     - name: Read proxy network drop-in
       ansible.builtin.slurp:

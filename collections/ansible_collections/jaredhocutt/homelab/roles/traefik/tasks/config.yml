@@ -57,8 +57,8 @@
   register: _traefik_dynamic_volume_info
 
 - name: Create tls.yaml configuration file
-  ansible.builtin.copy:
-    src: tls.yaml
+  ansible.builtin.template:
+    src: tls.yaml.j2
     dest: "{{ _traefik_dynamic_volume_info.volumes[0].Mountpoint }}/tls.yaml"
     owner: root
     group: root

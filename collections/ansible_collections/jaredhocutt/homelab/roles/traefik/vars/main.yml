@@ -7,6 +7,10 @@ traefik_command_defaults:
   - --entrypoints.web.http.redirections.entrypoint.scheme=https
   - --entrypoints.web.http.redirections.entrypoint.permanent=true
   - --entrypoints.websecure.address=:443
+  # TLS on every router, without a certificate resolver: routers are served the
+  # default certificate (traefik_tls_default_cert_resolver) instead of each
+  # requesting one for its Host rule.
+  - --entrypoints.websecure.http.tls=true
   # File provider for dynamic configuration (TLS, external services, etc.)
   - --providers.file.directory=/dynamic
   - --providers.file.watch=true

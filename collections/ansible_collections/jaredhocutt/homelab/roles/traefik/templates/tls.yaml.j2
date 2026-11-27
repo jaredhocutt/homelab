@@ -1,0 +1,19 @@
+tls:
+  certificates:
+    - certFile: /certs/local.crt
+      keyFile: /certs/local.key
+{% if traefik_tls_default_cert_resolver %}
+  # One ACME certificate for the domain and its wildcard, served to every router
+  # without a more specific certificate. Routers don't request their own, so
+  # hostnames stay out of certificate transparency logs.
+  stores:
+    default:
+      defaultGeneratedCert:
+        resolver: {{ traefik_tls_default_cert_resolver | to_json }}
+        domain:
+          main: {{ traefik_tls_default_cert_domain | to_json }}
+          sans:
+{% for san in ['*.' ~ traefik_tls_default_cert_domain] + traefik_tls_default_cert_extra_sans %}
+            - {{ san | to_json }}
+{% endfor %}
+{% endif %}

@@ -10,7 +10,8 @@ traefik_command:
   - --certificatesresolvers.letsencrypt.acme.storage=/certs/acme.json
   - --certificatesresolvers.letsencrypt.acme.dnschallenge.provider=cloudflare
   - --certificatesresolvers.letsencrypt.acme.dnschallenge.resolvers=1.1.1.1:53,8.8.8.8:53
-  - --entrypoints.websecure.http.tls.certresolver=letsencrypt
+
+traefik_tls_default_cert_resolver: letsencrypt
 
 traefik_secrets:
   traefik_letsencrypt_cloudflare_dns_api_key: "{{ lookup('jaredhocutt.homelab.bws', 'traefik_letsencrypt_cloudflare_dns_api_key') }}"

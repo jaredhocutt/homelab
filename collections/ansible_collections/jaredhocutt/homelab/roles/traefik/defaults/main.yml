@@ -15,6 +15,17 @@ traefik_ports:
   - 80:80
   - 443:443
 
+# ACME default certificate (templates/tls.yaml.j2). When a resolver is set,
+# Traefik gets one certificate for the domain and *.domain from it and serves
+# that to every router, which don't request certificates of their own. Empty
+# means no ACME default certificate. The resolver itself is defined in
+# traefik_command (--certificatesresolvers.<name>.*).
+traefik_tls_default_cert_resolver: ""
+traefik_tls_default_cert_domain: "{{ common_traefik_domain }}"
+# Extra names for the default certificate, for a host outside the domain. Each
+# one is logged publicly in certificate transparency logs.
+traefik_tls_default_cert_extra_sans: []
+
 # Authentik forward-auth middleware (consumed by apps that set <role>_traefik_auth: true)
 traefik_authentik_enable: true
 # Internal, server-to-server backend address for the embedded outpost.
