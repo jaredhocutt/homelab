@@ -38,6 +38,15 @@ repository's latest GitHub release:
 
 --drift compares every *_image_tag and *_version pinned in more than one
 inventory file and reports the ones that differ, without any network calls.
+
+Before suggesting a tag, the script fetches its raw manifest and confirms an
+image manifest exists for --platform (skip with --no-pull-check). This catches
+a nested image index, where the top-level index points at further indexes and
+podman pull fails with "Unexpectedly received a manifest list instead of a
+manifest for a single image". skopeo inspect recurses into nested indexes and
+reports such images as healthy, so only the raw-manifest check detects them. A
+flagged tag is reported, never silently skipped, so a later fixed release
+still shows up; hold it with a "# hold: <reason>" marker meanwhile.
 """
 
 import argparse
