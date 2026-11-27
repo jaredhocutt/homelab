@@ -4,6 +4,7 @@
 pfsense_haproxy_backends:
   - name: backrest-desktop
     check_type: Basic
+    check_frequency: 10000
     httpcheck_method: OPTIONS
     servers:
       - name: jared-desktop
@@ -11,6 +12,7 @@ pfsense_haproxy_backends:
         port: 9897
   - name: epson-et-8550
     check_type: Basic
+    check_frequency: 10000
     httpcheck_method: GET
     servers:
       - name: epson-et-8550
@@ -19,6 +21,7 @@ pfsense_haproxy_backends:
         ssl: true
   - name: grafana
     check_type: Basic
+    check_frequency: 10000
     httpcheck_method: GET
     servers:
       - name: node04
@@ -26,6 +29,7 @@ pfsense_haproxy_backends:
         port: 3000
   - name: homeassistant
     check_type: Basic
+    check_frequency: 10000
     httpcheck_method: GET
     servers:
       - name: homeassistant
@@ -34,6 +38,7 @@ pfsense_haproxy_backends:
         ssl: true
   - name: octoprint
     check_type: Basic
+    check_frequency: 10000
     httpcheck_method: GET
     servers:
       - name: octoprint
@@ -41,6 +46,7 @@ pfsense_haproxy_backends:
         port: 80
   - name: paperless
     check_type: Basic
+    check_frequency: 10000
     httpcheck_method: GET
     servers:
       - name: node04
@@ -48,6 +54,7 @@ pfsense_haproxy_backends:
         port: 8000
   - name: paperless-ai
     check_type: Basic
+    check_frequency: 10000
     httpcheck_method: GET
     servers:
       - name: node04
@@ -55,6 +62,7 @@ pfsense_haproxy_backends:
         port: 13000
   - name: paperless-old
     check_type: Basic
+    check_frequency: 10000
     httpcheck_method: GET
     servers:
       - name: node04
@@ -62,6 +70,7 @@ pfsense_haproxy_backends:
         port: 8001
   - name: pihole
     check_type: Basic
+    check_frequency: 10000
     httpcheck_method: GET
     servers:
       - name: pihole
@@ -69,6 +78,7 @@ pfsense_haproxy_backends:
         port: 8888
   - name: plex
     check_type: Basic
+    check_frequency: 10000
     httpcheck_method: GET
     servers:
       - name: apps
@@ -76,6 +86,7 @@ pfsense_haproxy_backends:
         port: 32400
   - name: prometheus
     check_type: Basic
+    check_frequency: 10000
     httpcheck_method: GET
     servers:
       - name: node04
@@ -83,6 +94,7 @@ pfsense_haproxy_backends:
         port: 19090
   - name: radarr
     check_type: Basic
+    check_frequency: 10000
     httpcheck_method: GET
     servers:
       - name: node04
@@ -90,6 +102,7 @@ pfsense_haproxy_backends:
         port: 7878
   - name: readarr
     check_type: Basic
+    check_frequency: 10000
     httpcheck_method: GET
     servers:
       - name: node04
@@ -97,6 +110,7 @@ pfsense_haproxy_backends:
         port: 8787
   - name: reolink-nvr
     check_type: Basic
+    check_frequency: 10000
     httpcheck_method: GET
     servers:
       - name: reolink-nvr
@@ -115,13 +129,15 @@ pfsense_haproxy_backends:
         ssl: true
   - name: sabnzbd
     check_type: Basic
+    check_frequency: 10000
     httpcheck_method: GET
     servers:
       - name: node04
         address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_sabnzbd_address') }}"
         port: 8084
   - name: sonarr
-    check_type: none
+    check_type: Basic
+    check_frequency: 10000
     httpcheck_method: GET
     servers:
       - name: node04
@@ -129,6 +145,7 @@ pfsense_haproxy_backends:
         port: 8989
   - name: truecommand
     check_type: Basic
+    check_frequency: 10000
     httpcheck_method: GET
     servers:
       - name: node04
@@ -137,6 +154,7 @@ pfsense_haproxy_backends:
         ssl: true
   - name: truenas
     check_type: Basic
+    check_frequency: 10000
     httpcheck_method: GET
     servers:
       - name: truenas
@@ -145,6 +163,7 @@ pfsense_haproxy_backends:
         ssl: true
   - name: unifi-controller
     check_type: Basic
+    check_frequency: 10000
     httpcheck_method: GET
     servers:
       - name: unifi-controller
