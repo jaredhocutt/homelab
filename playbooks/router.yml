@@ -20,3 +20,51 @@
         state: present
       become: true
       tags: [pfsense_dns]
+
+    - name: Configure HAProxy backends
+      pfsensible.haproxy.pfsense_haproxy_backend:
+        name: "{{ item.name }}"
+        balance: "{{ item.balance | default(omit) }}"
+        balance_urilen: "{{ item.balance_urilen | default(omit) }}"
+        balance_uridepth: "{{ item.balance_uridepth | default(omit) }}"
+        balance_uriwhole: "{{ item.balance_uriwhole | default(omit) }}"
+        connection_timeout: "{{ item.connection_timeout | default(omit) }}"
+        server_timeout: "{{ item.server_timeout | default(omit) }}"
+        check_type: "{{ item.check_type | default(omit) }}"
+        check_frequency: "{{ item.check_frequency | default(omit) }}"
+        retries: "{{ item.retries | default(omit) }}"
+        log_checks: "{{ item.log_checks | default(omit) }}"
+        httpcheck_method: "{{ item.httpcheck_method | default(omit) }}"
+        monitor_uri: "{{ item.monitor_uri | default(omit) }}"
+        monitor_httpversion: "{{ item.monitor_httpversion | default(omit) }}"
+        monitor_username: "{{ item.monitor_username | default(omit) }}"
+        monitor_domain: "{{ item.monitor_domain | default(omit) }}"
+        state: "{{ item.state | default('present') }}"
+      become: true
+      loop: "{{ pfsense_haproxy_backends }}"
+      loop_control:
+        label: "{{ item.name }}"
+      tags: [pfsense_haproxy]
+
+    - name: Configure HAProxy backend servers
+      pfsensible.haproxy.pfsense_haproxy_backend_server:
+        backend: "{{ item.0.name }}"
+        name: "{{ item.1.name }}"
+        mode: "{{ item.1.mode | default(omit) }}"
+        address: "{{ item.1.address | default(omit) }}"
+        port: "{{ item.1.port | default(omit) }}"
+        ssl: "{{ item.1.ssl | default(omit) }}"
+        checkssl: "{{ item.1.checkssl | default(omit) }}"
+        sslserververify: "{{ item.1.sslserververify | default(omit) }}"
+        verifyhost: "{{ item.1.verifyhost | default(omit) }}"
+        weight: "{{ item.1.weight | default(omit) }}"
+        maxconn: "{{ item.1.maxconn | default(omit) }}"
+        advanced: "{{ item.1.advanced | default(omit) }}"
+        state: "{{ item.1.state | default('present') }}"
+      become: true
+      loop: "{{ pfsense_haproxy_backends | subelements('servers', skip_missing=True) }}"
+      loop_control:
+        label: "{{ item.0.name }}/{{ item.1.name }}"
+      # Removing a backend also removes its servers
+      when: item.0.state | default('present') == 'present'
+      tags: [pfsense_haproxy]

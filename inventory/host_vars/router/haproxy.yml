@@ -1,0 +1,153 @@
+---
+# yamllint disable rule:line-length
+
+pfsense_haproxy_backends:
+  - name: backrest-desktop
+    check_type: Basic
+    httpcheck_method: OPTIONS
+    servers:
+      - name: jared-desktop
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_backrest_desktop_address') }}"
+        port: 9897
+  - name: epson-et-8550
+    check_type: Basic
+    httpcheck_method: GET
+    servers:
+      - name: epson-et-8550
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_epson_et_8550_address') }}"
+        port: 443
+        ssl: true
+  - name: grafana
+    check_type: Basic
+    httpcheck_method: GET
+    servers:
+      - name: node04
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_grafana_address') }}"
+        port: 3000
+  - name: homeassistant
+    check_type: Basic
+    httpcheck_method: GET
+    servers:
+      - name: homeassistant
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_homeassistant_address') }}"
+        port: 8123
+        ssl: true
+  - name: octoprint
+    check_type: Basic
+    httpcheck_method: GET
+    servers:
+      - name: octoprint
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_octoprint_address') }}"
+        port: 80
+  - name: paperless
+    check_type: Basic
+    httpcheck_method: GET
+    servers:
+      - name: node04
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_paperless_address') }}"
+        port: 8000
+  - name: paperless-ai
+    check_type: Basic
+    httpcheck_method: GET
+    servers:
+      - name: node04
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_paperless_ai_address') }}"
+        port: 13000
+  - name: paperless-old
+    check_type: Basic
+    httpcheck_method: GET
+    servers:
+      - name: node04
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_paperless_old_address') }}"
+        port: 8001
+  - name: pihole
+    check_type: Basic
+    httpcheck_method: GET
+    servers:
+      - name: pihole
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_pihole_address') }}"
+        port: 8888
+  - name: plex
+    check_type: Basic
+    httpcheck_method: GET
+    servers:
+      - name: apps
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_plex_address') }}"
+        port: 32400
+  - name: prometheus
+    check_type: Basic
+    httpcheck_method: GET
+    servers:
+      - name: node04
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_prometheus_address') }}"
+        port: 19090
+  - name: radarr
+    check_type: Basic
+    httpcheck_method: GET
+    servers:
+      - name: node04
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_radarr_address') }}"
+        port: 7878
+  - name: readarr
+    check_type: Basic
+    httpcheck_method: GET
+    servers:
+      - name: node04
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_readarr_address') }}"
+        port: 8787
+  - name: reolink-nvr
+    check_type: Basic
+    httpcheck_method: GET
+    servers:
+      - name: reolink-nvr
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_reolink_nvr_address') }}"
+        port: 443
+        ssl: true
+  - name: restic
+    server_timeout: 300000
+    check_type: Basic
+    check_frequency: 30000
+    httpcheck_method: OPTIONS
+    servers:
+      - name: truenas
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_restic_address') }}"
+        port: 30248
+        ssl: true
+  - name: sabnzbd
+    check_type: Basic
+    httpcheck_method: GET
+    servers:
+      - name: node04
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_sabnzbd_address') }}"
+        port: 8084
+  - name: sonarr
+    check_type: none
+    httpcheck_method: GET
+    servers:
+      - name: node04
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_sonarr_address') }}"
+        port: 8989
+  - name: truecommand
+    check_type: Basic
+    httpcheck_method: GET
+    servers:
+      - name: node04
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_truecommand_address') }}"
+        port: 16443
+        ssl: true
+  - name: truenas
+    check_type: Basic
+    httpcheck_method: GET
+    servers:
+      - name: truenas
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_truenas_address') }}"
+        port: 443
+        ssl: true
+  - name: unifi-controller
+    check_type: Basic
+    httpcheck_method: GET
+    servers:
+      - name: unifi-controller
+        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_unifi_controller_address') }}"
+        port: 443
+        ssl: true
