@@ -21,7 +21,7 @@ tandoor_container_env:
   EMAIL_HOST: "{{ lookup('jaredhocutt.homelab.bws', 'homelab_smtp_host') }}"
   EMAIL_PORT: "{{ lookup('jaredhocutt.homelab.bws', 'homelab_smtp_port') }}"
   EMAIL_HOST_USER: "{{ lookup('jaredhocutt.homelab.bws', 'homelab_smtp_username') }}"
-  EMAIL_USE_TLS: 1
+  EMAIL_USE_SSL: 1
   DEFAULT_FROM_EMAIL: "{{ lookup('jaredhocutt.homelab.bws', 'tandoor_email_from') }}"
   SOCIAL_PROVIDERS: allauth.socialaccount.providers.openid_connect
   SOCIALACCOUNT_LOGIN_ON_GET: 1

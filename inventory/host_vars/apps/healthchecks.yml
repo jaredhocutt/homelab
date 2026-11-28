@@ -11,7 +11,9 @@ healthchecks_container_env:
   EMAIL_HOST: "{{ lookup('jaredhocutt.homelab.bws', 'homelab_smtp_host') }}"
   EMAIL_PORT: "{{ lookup('jaredhocutt.homelab.bws', 'homelab_smtp_port') }}"
   EMAIL_HOST_USER: "{{ lookup('jaredhocutt.homelab.bws', 'homelab_smtp_username') }}"
-  EMAIL_USE_TLS: "True"
+  EMAIL_USE_SSL: "True"
+  EMAIL_USE_TLS: "False"
+  EMAIL_USE_VERIFICATION: "False"
   REGISTRATION_OPEN: "False"
   REMOTE_USER_HEADER: HTTP_X_AUTHENTIK_EMAIL
   SITE_LOGO_URL: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/healthchecks.png
