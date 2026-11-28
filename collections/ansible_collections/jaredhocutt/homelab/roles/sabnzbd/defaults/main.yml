@@ -7,7 +7,6 @@ sabnzbd_image: lscr.io/linuxserver/sabnzbd
 sabnzbd_image_tag: latest
 
 sabnzbd_volume_config: "{{ sabnzbd_name }}-config"
-sabnzbd_volume_download: "{{ sabnzbd_name }}-download"
 
 sabnzbd_traefik_enable: true
 sabnzbd_traefik_host: "{{ sabnzbd_name }}.{{ common_traefik_domain }}"

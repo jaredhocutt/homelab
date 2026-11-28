@@ -15,6 +15,17 @@ shared_volume_media_storage_host: "{{ lookup('jaredhocutt.homelab.bws', 'apps_co
 # which NFS rejects. Use hard, not soft. Changing these lines doesn't change an
 # existing Podman volume; remove the volume so Quadlet recreates it.
 
+shared_volume_media: media
+shared_volume_media_options_device: "{{ shared_volume_media_storage_host }}:/mnt/data/media"
+shared_volume_media_options_type: nfs
+shared_volume_media_options_options: nfsvers=4.2,hard
+shared_volume_media_options:
+  - Device={{ shared_volume_media_options_device }}
+  - Type={{ shared_volume_media_options_type }}
+  - Copy=false
+  - PodmanArgs=--uid=65534 --gid=65534
+  - Options={{ shared_volume_media_options_options }}
+
 shared_volume_media_library: media-library
 shared_volume_media_library_options_device: "{{ shared_volume_media_storage_host }}:/mnt/data/media/library"
 shared_volume_media_library_options_type: nfs

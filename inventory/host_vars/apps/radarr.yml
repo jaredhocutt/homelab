@@ -1,0 +1,17 @@
+---
+# yamllint disable rule:line-length
+
+radarr_image_tag: version-6.4.4.10685  # skopeo list-tags docker://lscr.io/linuxserver/radarr | jq -r '.Tags[] | select(test("^version-[0-9]"))'
+
+radarr_container_env:
+  PUID: "{{ lookup('jaredhocutt.homelab.bws', 'radarr_uid') }}"
+  PGID: "{{ lookup('jaredhocutt.homelab.bws', 'radarr_gid') }}"
+  UMASK: "002"
+
+# The whole share at one path, so imports from download/ to library/ are
+# renames, not copies
+radarr_volumes:
+  - name: "{{ shared_volume_media }}"
+    options: "{{ shared_volume_media_options }}"
+radarr_container_volumes:
+  - "{{ shared_volume_media }}.volume:/mnt/data/media"

@@ -40,21 +40,9 @@ pfsense_dns_hosts:
       - host: prometheus
         domain: "{{ pfsense_dns_default_domain }}"
         description: Prometheus
-      - host: radarr
-        domain: "{{ pfsense_dns_default_domain }}"
-        description: Radarr
-      - host: readarr
-        domain: "{{ pfsense_dns_default_domain }}"
-        description: Readarr
       - host: reolink-nvr
         domain: "{{ pfsense_dns_default_domain }}"
         description: Reolink NVR
-      - host: sabnzbd
-        domain: "{{ pfsense_dns_default_domain }}"
-        description: SABnzbd
-      - host: sonarr
-        domain: "{{ pfsense_dns_default_domain }}"
-        description: Sonarr
       - host: truenas
         domain: "{{ pfsense_dns_default_domain }}"
         description: TrueNAS
@@ -76,35 +64,6 @@ pfsense_dns_hosts:
     domain: "{{ pfsense_dns_default_domain }}"
     descr: TrueNAS SMB
     ip: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_dns_entry_smb_ip') }}"
-  - host: traefik-pta
-    domain: "{{ pfsense_dns_pta_domain }}"
-    descr: Traefik PTA
-    ip: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_dns_entry_traefik_pta_ip') }}"
-    aliases:
-      - host: backrest
-        domain: "{{ pfsense_dns_pta_domain }}"
-        description: Backrest
-      - host: bentopdf
-        domain: "{{ pfsense_dns_pta_domain }}"
-        description: BentoPDF
-      - host: blaze
-        domain: "{{ pfsense_dns_pta_domain }}"
-        description: Blaze
-      - host: convertx
-        domain: "{{ pfsense_dns_pta_domain }}"
-        description: ConvertX
-      - host: it-tools
-        domain: "{{ pfsense_dns_pta_domain }}"
-        description: IT Tools
-      - host: n8n
-        domain: "{{ pfsense_dns_pta_domain }}"
-        description: n8n
-      - host: traefik
-        domain: "{{ pfsense_dns_pta_domain }}"
-        description: Traefik PTA
-      - host: uptime-kuma
-        domain: "{{ pfsense_dns_pta_domain }}"
-        description: Uptime Kuma
   - host: traefik-apps
     domain: "{{ pfsense_dns_default_domain }}"
     descr: Traefik Apps
@@ -185,9 +144,15 @@ pfsense_dns_hosts:
       - host: prowlarr
         domain: "{{ pfsense_dns_default_domain }}"
         description: Prowlarr
+      - host: radarr
+        domain: "{{ pfsense_dns_default_domain }}"
+        description: Radarr
       - host: romm
         domain: "{{ pfsense_dns_default_domain }}"
         description: RomM
+      - host: sabnzbd
+        domain: "{{ pfsense_dns_default_domain }}"
+        description: SABnzbd
       - host: seerr
         domain: "{{ pfsense_dns_default_domain }}"
         description: Seerr
@@ -197,6 +162,9 @@ pfsense_dns_hosts:
       - host: snipe-it
         domain: "{{ pfsense_dns_default_domain }}"
         description: Snipe-IT
+      - host: sonarr
+        domain: "{{ pfsense_dns_default_domain }}"
+        description: Sonarr
       - host: tandoor
         domain: "{{ pfsense_dns_default_domain }}"
         description: Tandoor
@@ -218,3 +186,32 @@ pfsense_dns_hosts:
       - host: youtarr
         domain: "{{ pfsense_dns_default_domain }}"
         description: Youtarr
+  - host: traefik-pta
+    domain: "{{ pfsense_dns_pta_domain }}"
+    descr: Traefik PTA
+    ip: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_dns_entry_traefik_pta_ip') }}"
+    aliases:
+      - host: backrest
+        domain: "{{ pfsense_dns_pta_domain }}"
+        description: Backrest
+      - host: bentopdf
+        domain: "{{ pfsense_dns_pta_domain }}"
+        description: BentoPDF
+      - host: blaze
+        domain: "{{ pfsense_dns_pta_domain }}"
+        description: Blaze
+      - host: convertx
+        domain: "{{ pfsense_dns_pta_domain }}"
+        description: ConvertX
+      - host: it-tools
+        domain: "{{ pfsense_dns_pta_domain }}"
+        description: IT Tools
+      - host: n8n
+        domain: "{{ pfsense_dns_pta_domain }}"
+        description: n8n
+      - host: traefik
+        domain: "{{ pfsense_dns_pta_domain }}"
+        description: Traefik PTA
+      - host: uptime-kuma
+        domain: "{{ pfsense_dns_pta_domain }}"
+        description: Uptime Kuma

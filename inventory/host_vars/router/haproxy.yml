@@ -92,22 +92,6 @@ pfsense_haproxy_backends:
       - name: node04
         address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_prometheus_address') }}"
         port: 19090
-  - name: radarr
-    check_type: Basic
-    check_frequency: 10000
-    httpcheck_method: GET
-    servers:
-      - name: node04
-        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_radarr_address') }}"
-        port: 7878
-  - name: readarr
-    check_type: Basic
-    check_frequency: 10000
-    httpcheck_method: GET
-    servers:
-      - name: node04
-        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_readarr_address') }}"
-        port: 8787
   - name: reolink-nvr
     check_type: Basic
     check_frequency: 10000
@@ -127,22 +111,6 @@ pfsense_haproxy_backends:
         address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_restic_address') }}"
         port: 30248
         ssl: true
-  - name: sabnzbd
-    check_type: Basic
-    check_frequency: 10000
-    httpcheck_method: GET
-    servers:
-      - name: node04
-        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_sabnzbd_address') }}"
-        port: 8084
-  - name: sonarr
-    check_type: Basic
-    check_frequency: 10000
-    httpcheck_method: GET
-    servers:
-      - name: node04
-        address: "{{ lookup('jaredhocutt.homelab.bws', 'pfsense_haproxy_sonarr_address') }}"
-        port: 8989
   - name: truecommand
     check_type: Basic
     check_frequency: 10000

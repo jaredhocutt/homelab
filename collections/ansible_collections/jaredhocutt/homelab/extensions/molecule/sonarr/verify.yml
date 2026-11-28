@@ -7,8 +7,7 @@
     expected_quadlets:
       - sonarr.network
       - sonarr-config.volume
-      - sonarr-download.volume
-      - sonarr-media.volume
+      - molecule-data.volume
       - sonarr.container
   tasks:
     - name: Stat each expected quadlet file
@@ -38,6 +37,5 @@
         that:
           - "'lscr.io/linuxserver/sonarr' in (container_quadlet.content | b64decode)"
           - "'sonarr-config.volume:/config' in (container_quadlet.content | b64decode)"
-          - "'sonarr-download.volume:/mnt/download' in (container_quadlet.content | b64decode)"
-          - "'sonarr-media.volume:/mnt/media' in (container_quadlet.content | b64decode)"
+          - "'molecule-data.volume:/mnt/data/media' in (container_quadlet.content | b64decode)"
           - "'8989:8989' in (container_quadlet.content | b64decode)"

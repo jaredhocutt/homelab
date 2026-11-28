@@ -7,7 +7,8 @@
     expected_quadlets:
       - sabnzbd.network
       - sabnzbd-config.volume
-      - sabnzbd-download.volume
+      - molecule-data.volume
+      - molecule-incomplete.volume
       - sabnzbd.container
   tasks:
     - name: Stat each expected quadlet file
@@ -37,5 +38,6 @@
         that:
           - "'lscr.io/linuxserver/sabnzbd' in (container_quadlet.content | b64decode)"
           - "'sabnzbd-config.volume:/config' in (container_quadlet.content | b64decode)"
-          - "'sabnzbd-download.volume:/mnt/download' in (container_quadlet.content | b64decode)"
+          - "'molecule-data.volume:/mnt/data/media' in (container_quadlet.content | b64decode)"
+          - "'molecule-incomplete.volume:/mnt/incomplete' in (container_quadlet.content | b64decode)"
           - "'8080:8080' in (container_quadlet.content | b64decode)"

@@ -4,6 +4,11 @@
   gather_facts: false
   vars:
     radarr_traefik_enable: false
+    # Local stand-in for the NFS media share the inventory mounts
+    radarr_volumes:
+      - name: molecule-data
+    radarr_container_volumes:
+      - molecule-data.volume:/mnt/data/media
   tasks:
     - name: Include radarr role
       ansible.builtin.include_role:

@@ -1,0 +1,17 @@
+---
+# yamllint disable rule:line-length
+
+sonarr_image_tag: version-4.0.20.3014  # skopeo list-tags docker://lscr.io/linuxserver/sonarr | jq -r '.Tags[] | select(test("^version-[0-9]"))'
+
+sonarr_container_env:
+  PUID: "{{ lookup('jaredhocutt.homelab.bws', 'sonarr_uid') }}"
+  PGID: "{{ lookup('jaredhocutt.homelab.bws', 'sonarr_gid') }}"
+  UMASK: "002"
+
+# The whole share at one path, so imports from download/ to library/ are
+# renames, not copies
+sonarr_volumes:
+  - name: "{{ shared_volume_media }}"
+    options: "{{ shared_volume_media_options }}"
+sonarr_container_volumes:
+  - "{{ shared_volume_media }}.volume:/mnt/data/media"

@@ -1,0 +1,24 @@
+---
+# yamllint disable rule:line-length
+
+sabnzbd_image_tag: version-5.1.3  # skopeo list-tags docker://lscr.io/linuxserver/sabnzbd | jq -r '.Tags[] | select(test("^version-[0-9]"))'
+
+sabnzbd_container_env:
+  PUID: "{{ lookup('jaredhocutt.homelab.bws', 'sabnzbd_uid') }}"
+  PGID: "{{ lookup('jaredhocutt.homelab.bws', 'sabnzbd_gid') }}"
+  UMASK: "002"
+  DOCKER_MODS: linuxserver/mods:universal-package-install
+  INSTALL_PACKAGES: file
+
+# Downloads and repairs stay on local disk in /mnt/incomplete; SAB unpacks
+# completed jobs onto the share under /mnt/data/media/download/sabnzbd
+sabnzbd_volumes:
+  - name: "{{ shared_volume_media }}"
+    options: "{{ shared_volume_media_options }}"
+  - name: "{{ sabnzbd_name }}-incomplete"
+    options:
+      - User={{ lookup('jaredhocutt.homelab.bws', 'sabnzbd_uid') }}
+      - Group={{ lookup('jaredhocutt.homelab.bws', 'sabnzbd_gid') }}
+sabnzbd_container_volumes:
+  - "{{ shared_volume_media }}.volume:/mnt/data/media"
+  - "{{ sabnzbd_name }}-incomplete.volume:/mnt/incomplete"
