@@ -61,6 +61,8 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='timescaledb') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='timescaledb') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='timescaledb') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='timescaledb') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='timescaledb') }}"
     command:
       - postgres
       - -c
@@ -83,9 +85,7 @@
     healthcheck: CMD-SHELL pg_isready -d {{ tracearr_timescaledb_db_name }} -U {{ tracearr_timescaledb_user }}
     healthcheck_failure_action: kill
     sdnotify: healthy
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='timescaledb') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='timescaledb') }}"
     state: quadlet
   notify: Restart timescaledb for {{ tracearr_name }}
   become: true
@@ -98,6 +98,8 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='redis') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='redis') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='redis') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='redis') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='redis') }}"
     command:
       - redis-server
       - --appendonly
@@ -108,9 +110,7 @@
     healthcheck: CMD-SHELL redis-cli ping
     healthcheck_failure_action: kill
     sdnotify: healthy
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='redis') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='redis') }}"
     state: quadlet
   notify: Restart redis for {{ tracearr_name }}
   become: true
@@ -125,10 +125,10 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
-    publish: "{{ tracearr_traefik_enable | ternary(omit, tracearr_ports) }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
-    quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
+    publish: "{{ tracearr_traefik_enable | ternary(omit, tracearr_ports) }}"
+    quadlet_file_mode: "0600"
     state: quadlet
   notify: Restart {{ tracearr_name }}
   become: true

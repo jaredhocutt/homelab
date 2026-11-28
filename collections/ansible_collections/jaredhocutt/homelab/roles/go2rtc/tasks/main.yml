@@ -59,10 +59,10 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
-    publish: "{{ go2rtc_traefik_enable | ternary(omit, go2rtc_ports) }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
-    quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
+    publish: "{{ go2rtc_traefik_enable | ternary(omit, go2rtc_ports) }}"
+    quadlet_file_mode: "0600"
     state: quadlet
   notify: Restart {{ go2rtc_name }}
   become: true

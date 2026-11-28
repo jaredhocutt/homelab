@@ -60,8 +60,8 @@
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='parser') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='parser') }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='parser') }}"
-    quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='parser') }}"
+    quadlet_file_mode: "0600"
     state: quadlet
   notify: Restart parser for {{ profilarr_name }}
   become: true
@@ -76,10 +76,10 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
-    publish: "{{ profilarr_traefik_enable | ternary(omit, profilarr_ports) }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
-    quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
+    publish: "{{ profilarr_traefik_enable | ternary(omit, profilarr_ports) }}"
+    quadlet_file_mode: "0600"
     state: quadlet
   notify: Restart {{ profilarr_name }}
   become: true

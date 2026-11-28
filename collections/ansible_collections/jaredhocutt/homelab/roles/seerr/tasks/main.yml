@@ -59,6 +59,8 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     publish: "{{ seerr_traefik_enable | ternary(omit, seerr_ports) }}"
     init: true
     healthcheck_interval: 15s
@@ -67,9 +69,7 @@
     healthcheck_timeout: 3s
     healthcheck: CMD-SHELL wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
     healthcheck_failure_action: kill
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     state: quadlet
   notify: Restart {{ seerr_name }}
   become: true

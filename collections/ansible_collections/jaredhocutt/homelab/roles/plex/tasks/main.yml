@@ -47,11 +47,13 @@
     network: host
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     # Plex listens only above 1024
     cap_drop:
       - NET_BIND_SERVICE
     device: "{{ plex_hardware_transcoding | ternary(plex_hardware_transcoding_devices, omit) }}"
-    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     tmpfs:
       /transcode: size={{ plex_transcode_tmpfs_size }}
     stop_timeout: 90
@@ -63,9 +65,7 @@
     healthcheck_timeout: 10s
     healthcheck: CMD-SHELL /healthcheck.sh || exit 1
     healthcheck_failure_action: kill
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     state: quadlet
   notify: Restart {{ plex_name }}
   become: true

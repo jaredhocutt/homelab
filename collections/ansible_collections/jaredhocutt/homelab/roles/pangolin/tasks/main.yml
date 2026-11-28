@@ -109,6 +109,8 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     memory: "{{ pangolin_memory }}"
     memory_reservation: "{{ pangolin_memory_reservation }}"
     healthcheck_interval: 10s
@@ -117,9 +119,7 @@
     healthcheck: CMD curl -f http://localhost:3001/api/v1/
     healthcheck_failure_action: kill
     sdnotify: healthy
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     state: quadlet
   notify: Restart {{ pangolin_name }}
   become: true
@@ -131,18 +131,18 @@
     network: "{{ pangolin_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='gerbil') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='gerbil') }}"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='gerbil') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='gerbil') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='gerbil') }}"
     cap_add:
       - NET_ADMIN
       - SYS_MODULE
-    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='gerbil') }}"
     publish: "{{ pangolin_gerbil_ports }}"
     command:
       - --reachableAt=http://{{ pangolin_name }}-gerbil:3004
       - --generateAndSaveKeyTo=/var/config/key
       - --remoteConfig=http://{{ pangolin_name }}:3001/api/v1/
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='gerbil') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='gerbil') }}"
     state: quadlet
   notify: Restart gerbil for {{ pangolin_name }}
   become: true
@@ -155,11 +155,11 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='traefik') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='traefik') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='traefik') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='traefik') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='traefik') }}"
     command:
       - --configFile=/etc/traefik/traefik_config.yml
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='traefik') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='traefik') }}"
     state: quadlet
   notify: Restart traefik for {{ pangolin_name }}
   become: true

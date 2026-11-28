@@ -41,8 +41,8 @@
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
-    quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
+    quadlet_file_mode: "0600"
     state: quadlet
   notify: Restart {{ do_agent_name }}
   become: true

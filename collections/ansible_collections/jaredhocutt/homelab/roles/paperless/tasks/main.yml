@@ -67,6 +67,8 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='postgres') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='postgres') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='postgres') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='postgres') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='postgres') }}"
     healthcheck_interval: 30s
     healthcheck_retries: 5
     healthcheck_start_period: 20s
@@ -74,9 +76,7 @@
     healthcheck: CMD-SHELL pg_isready -d {{ paperless_postgres_db_name }} -U {{ paperless_postgres_user }}
     healthcheck_failure_action: kill
     sdnotify: healthy
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='postgres') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='postgres') }}"
     state: quadlet
   notify: Restart postgres for {{ paperless_name }}
   become: true
@@ -89,6 +89,8 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='redis') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='redis') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='redis') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='redis') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='redis') }}"
     healthcheck_interval: 30s
     healthcheck_retries: 5
     healthcheck_start_period: 20s
@@ -96,9 +98,7 @@
     healthcheck: CMD-SHELL redis-cli ping | grep PONG
     healthcheck_failure_action: kill
     sdnotify: healthy
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='redis') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='redis') }}"
     state: quadlet
   notify: Restart redis for {{ paperless_name }}
   become: true
@@ -111,6 +111,8 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='gotenberg') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='gotenberg') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='gotenberg') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='gotenberg') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='gotenberg') }}"
     command: gotenberg --chromium-disable-javascript=true --chromium-allow-list='file:///tmp/.*'
     healthcheck_interval: 30s
     healthcheck_retries: 5
@@ -119,9 +121,7 @@
     healthcheck: CMD-SHELL curl -f http://localhost:3000/health
     healthcheck_failure_action: kill
     sdnotify: healthy
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='gotenberg') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='gotenberg') }}"
     state: quadlet
   notify: Restart gotenberg for {{ paperless_name }}
   become: true
@@ -135,8 +135,8 @@
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='tika') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='tika') }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='tika') }}"
-    quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='tika') }}"
+    quadlet_file_mode: "0600"
     state: quadlet
   notify: Restart tika for {{ paperless_name }}
   become: true
@@ -151,6 +151,8 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     publish: "{{ paperless_traefik_enable | ternary(omit, paperless_ports) }}"
     healthcheck_interval: 30s
     healthcheck_retries: 5
@@ -159,9 +161,7 @@
     healthcheck: CMD-SHELL /usr/bin/curl -fs -S --max-time 2 http://localhost:8000
     healthcheck_failure_action: kill
     sdnotify: healthy
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     state: quadlet
   notify: Restart {{ paperless_name }}
   become: true
@@ -176,10 +176,10 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='ai') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='ai') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='ai') }}"
-    publish: "{{ paperless_traefik_enable | ternary(omit, paperless_ai_ports) }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='ai') }}"
-    quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='ai') }}"
+    publish: "{{ paperless_traefik_enable | ternary(omit, paperless_ai_ports) }}"
+    quadlet_file_mode: "0600"
     state: quadlet
   notify: Restart ai for {{ paperless_name }}
   become: true

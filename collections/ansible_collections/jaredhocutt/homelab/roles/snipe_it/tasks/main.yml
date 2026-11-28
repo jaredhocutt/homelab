@@ -59,15 +59,15 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='mariadb') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='mariadb') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='mariadb') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='mariadb') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='mariadb') }}"
     healthcheck_interval: 5s
     healthcheck_retries: 5
     healthcheck_timeout: 1s
     healthcheck: CMD healthcheck.sh --connect --innodb_initialized
     healthcheck_failure_action: kill
     sdnotify: healthy
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='mariadb') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='mariadb') }}"
     state: quadlet
   notify: Restart mariadb for {{ snipe_it_name }}
   become: true
@@ -82,6 +82,8 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     publish: "{{ snipe_it_traefik_enable | ternary(omit, snipe_it_ports) }}"
     healthcheck_interval: 30s
     healthcheck_retries: 3
@@ -92,9 +94,7 @@
     # "Host:" keeps the value free of quotes in the generated HealthCmd= line.
     healthcheck: CMD-SHELL curl -fsS -H Host:{{ snipe_it_traefik_host }} http://localhost/health || exit 1
     healthcheck_failure_action: kill
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     state: quadlet
   notify: Restart {{ snipe_it_name }}
   become: true

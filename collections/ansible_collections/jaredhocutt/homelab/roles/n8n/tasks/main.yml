@@ -63,6 +63,8 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='postgres') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='postgres') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='postgres') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='postgres') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='postgres') }}"
     healthcheck_interval: 30s
     healthcheck_retries: 5
     healthcheck_start_period: 20s
@@ -70,9 +72,7 @@
     healthcheck: CMD-SHELL pg_isready -d {{ n8n_postgres_db_name }} -U {{ n8n_postgres_user }}
     healthcheck_failure_action: kill
     sdnotify: healthy
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='postgres') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='postgres') }}"
     state: quadlet
   notify: Restart postgres for {{ n8n_name }}
   become: true
@@ -85,15 +85,15 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='redis') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='redis') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='redis') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='redis') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='redis') }}"
     healthcheck_interval: 5s
     healthcheck_retries: 10
     healthcheck_timeout: 5s
     healthcheck: CMD-SHELL redis-cli ping
     healthcheck_failure_action: kill
     sdnotify: healthy
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='redis') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='redis') }}"
     state: quadlet
   notify: Restart redis for {{ n8n_name }}
   become: true
@@ -108,6 +108,8 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     publish: "{{ n8n_traefik_enable | ternary(omit, n8n_ports) }}"
     healthcheck_interval: 30s
     healthcheck_retries: 5
@@ -116,9 +118,7 @@
     healthcheck: CMD-SHELL wget -q --spider http://localhost:5678/healthz || exit 1
     healthcheck_failure_action: kill
     sdnotify: healthy
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     state: quadlet
   notify: Restart {{ n8n_name }}
   become: true
@@ -131,6 +131,8 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='worker') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='worker') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='worker') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='worker') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='worker') }}"
     command: worker
     healthcheck_interval: 30s
     healthcheck_retries: 5
@@ -139,9 +141,7 @@
     healthcheck: CMD-SHELL wget -q --spider http://localhost:5678/healthz || exit 1
     healthcheck_failure_action: kill
     sdnotify: healthy
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='worker') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='worker') }}"
     state: quadlet
   notify: Restart worker for {{ n8n_name }}
   become: true
@@ -155,8 +155,8 @@
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='runners') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='runners') }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='runners') }}"
-    quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='runners') }}"
+    quadlet_file_mode: "0600"
     state: quadlet
   notify: Restart runners for {{ n8n_name }}
   become: true

@@ -59,6 +59,8 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='mariadb') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='mariadb') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='mariadb') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='mariadb') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='mariadb') }}"
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     healthcheck_interval: 5s
     healthcheck_retries: 5
@@ -66,9 +68,7 @@
     healthcheck: CMD healthcheck.sh --connect --innodb_initialized
     healthcheck_failure_action: kill
     sdnotify: healthy
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='mariadb') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='mariadb') }}"
     state: quadlet
   notify: Restart mariadb for {{ youtarr_name }}
   become: true
@@ -82,9 +82,11 @@
       - "{{ youtarr_traefik_enable | ternary(youtarr_traefik_network ~ '.network', omit) }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     security_opt:
       - label=level:s0
-    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
     publish: "{{ youtarr_traefik_enable | ternary(omit, youtarr_ports) }}"
     healthcheck_interval: 30s
     healthcheck_retries: 3
@@ -92,9 +94,7 @@
     healthcheck_timeout: 10s
     healthcheck: CMD curl --fail --silent --show-error --output /dev/null http://localhost:3011/api/health
     healthcheck_failure_action: kill
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     state: quadlet
   notify: Restart {{ youtarr_name }}
   become: true

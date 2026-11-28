@@ -59,6 +59,8 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     publish: "{{ tautulli_traefik_enable | ternary(omit, tautulli_ports) }}"
     healthcheck_interval: 30s
     healthcheck_retries: 5
@@ -66,9 +68,7 @@
     healthcheck_timeout: 10s
     healthcheck: CMD-SHELL curl -f http://localhost:8181/status || exit 1
     healthcheck_failure_action: kill
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     state: quadlet
   notify: Restart {{ tautulli_name }}
   become: true

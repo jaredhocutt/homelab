@@ -97,6 +97,8 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='postgres') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='postgres') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='postgres') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='postgres') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='postgres') }}"
     healthcheck_interval: 10s
     healthcheck_retries: 5
     healthcheck_start_period: 10s
@@ -104,9 +106,7 @@
     healthcheck: CMD-SHELL pg_isready -d {{ postiz_postgres_db_name }} -U {{ postiz_postgres_user }}
     healthcheck_failure_action: kill
     sdnotify: healthy
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='postgres') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='postgres') }}"
     state: quadlet
   notify: Restart postgres for {{ postiz_name }}
   become: true
@@ -119,6 +119,8 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='redis') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='redis') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='redis') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='redis') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='redis') }}"
     healthcheck_interval: 10s
     healthcheck_retries: 5
     healthcheck_start_period: 5s
@@ -126,9 +128,7 @@
     healthcheck: CMD-SHELL redis-cli ping
     healthcheck_failure_action: kill
     sdnotify: healthy
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='redis') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='redis') }}"
     state: quadlet
   notify: Restart redis for {{ postiz_name }}
   become: true
@@ -141,6 +141,8 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='temporal_postgres') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='temporal_postgres') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='temporal_postgres') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='temporal_postgres') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='temporal_postgres') }}"
     healthcheck_interval: 10s
     healthcheck_retries: 5
     healthcheck_start_period: 10s
@@ -148,9 +150,7 @@
     healthcheck: CMD-SHELL pg_isready -U {{ postiz_temporal_postgres_user }}
     healthcheck_failure_action: kill
     sdnotify: healthy
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='temporal_postgres') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='temporal_postgres') }}"
     state: quadlet
   notify: Restart temporal-postgres for {{ postiz_name }}
   become: true
@@ -163,6 +163,8 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='temporal_elasticsearch') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='temporal_elasticsearch') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='temporal_elasticsearch') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='temporal_elasticsearch') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='temporal_elasticsearch') }}"
     healthcheck_interval: 10s
     healthcheck_retries: 10
     healthcheck_start_period: 60s
@@ -170,9 +172,7 @@
     healthcheck: CMD-SHELL curl -fsS "http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s" || exit 1
     healthcheck_failure_action: kill
     sdnotify: healthy
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='temporal_elasticsearch') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='temporal_elasticsearch') }}"
     state: quadlet
   notify: Restart temporal-elasticsearch for {{ postiz_name }}
   become: true
@@ -185,6 +185,8 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='temporal') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='temporal') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='temporal') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='temporal') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='temporal') }}"
     healthcheck_interval: 10s
     healthcheck_retries: 10
     healthcheck_start_period: 30s
@@ -192,9 +194,7 @@
     healthcheck: CMD temporal operator cluster health --address {{ postiz_name }}-temporal:7233
     healthcheck_failure_action: kill
     sdnotify: healthy
-    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='temporal') }}"
     quadlet_file_mode: "0600"
-    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='temporal') }}"
     state: quadlet
   notify: Restart temporal for {{ postiz_name }}
   become: true
@@ -209,10 +209,10 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
-    publish: "{{ postiz_traefik_enable | ternary(omit, postiz_ports) }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
-    quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
+    publish: "{{ postiz_traefik_enable | ternary(omit, postiz_ports) }}"
+    quadlet_file_mode: "0600"
     state: quadlet
   notify: Restart {{ postiz_name }}
   become: true

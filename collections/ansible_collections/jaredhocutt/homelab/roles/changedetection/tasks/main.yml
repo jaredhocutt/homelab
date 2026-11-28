@@ -58,12 +58,12 @@
     network: "{{ changedetection_name }}.network"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='browser') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='browser') }}"
-    cap_add:
-      - SYS_ADMIN
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='browser') }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='browser') }}"
-    quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='browser') }}"
+    cap_add:
+      - SYS_ADMIN
+    quadlet_file_mode: "0600"
     state: quadlet
   notify: Restart browser for {{ changedetection_name }}
   become: true
@@ -78,10 +78,10 @@
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
-    publish: "{{ changedetection_traefik_enable | ternary(omit, changedetection_ports) }}"
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
-    quadlet_file_mode: "0600"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
+    publish: "{{ changedetection_traefik_enable | ternary(omit, changedetection_ports) }}"
+    quadlet_file_mode: "0600"
     state: quadlet
   notify: Restart {{ changedetection_name }}
   become: true
