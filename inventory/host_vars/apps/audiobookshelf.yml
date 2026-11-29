@@ -3,6 +3,9 @@
 
 audiobookshelf_image_tag: "2.38.0"  # skopeo list-tags docker://ghcr.io/advplyr/audiobookshelf | jq -r '.Tags[] | select(test("^[0-9]"))'
 
+audiobookshelf_container_env:
+  REFRESH_TOKEN_EXPIRY: 31536000  # 365 days in seconds
+
 newt_audiobookshelf_secrets:
   newt_audiobookshelf_newt_id: "{{ lookup('jaredhocutt.homelab.bws', 'newt_audiobookshelf_newt_id') }}"
   newt_audiobookshelf_newt_secret: "{{ lookup('jaredhocutt.homelab.bws', 'newt_audiobookshelf_newt_secret') }}"
