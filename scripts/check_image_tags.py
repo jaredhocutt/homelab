@@ -59,6 +59,11 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+# Seconds allowed for each skopeo command or HTTP request. Listing every tag of
+# a large repository (n8n on ghcr.io, the linuxserver images on lscr.io) can
+# take well over 30 seconds.
+DEFAULT_TIMEOUT = 120
+
 # ANSI color codes
 GREEN = "\033[92m"
 YELLOW = "\033[93m"
@@ -212,11 +217,13 @@ def parse_image_tag_lines(file_path: Path) -> list[dict]:
     return results
 
 
-def run_skopeo_command(command: str, timeout: int = 30) -> list[str] | None:
+def run_skopeo_command(command: str, timeout: int = DEFAULT_TIMEOUT) -> list[str] | None:
     """
     Run a skopeo command and return the list of tags.
 
-    Returns None if the command fails.
+    Returns None if the command fails. Raises subprocess.TimeoutExpired if it
+    runs past the timeout, so the caller can report that rather than a generic
+    failure.
     """
     try:
         result = subprocess.run(
@@ -234,7 +241,7 @@ def run_skopeo_command(command: str, timeout: int = 30) -> list[str] | None:
         return tags
 
     except subprocess.TimeoutExpired:
-        return None
+        raise
     except Exception:
         return None
 
@@ -255,7 +262,7 @@ def normalize_image_name(ref: str) -> str:
     return name.removeprefix("library/")
 
 
-def get_latest_release(repo: str, timeout: int = 30) -> str:
+def get_latest_release(repo: str, timeout: int = DEFAULT_TIMEOUT) -> str:
     """Return the tag of a GitHub repository's latest (non-prerelease) release."""
     request = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases/latest")
     # Unauthenticated calls are limited to 60 an hour; use a token when there is one
@@ -271,7 +278,7 @@ def hold_url_variables(url: str) -> list[str]:
     return [name for name in re.findall(r"\{(\w+)\}", url) if name != "latest_release"]
 
 
-def resolve_hold_url(url: str, variables: dict[str, str] | None = None, timeout: int = 30) -> str:
+def resolve_hold_url(url: str, variables: dict[str, str] | None = None, timeout: int = DEFAULT_TIMEOUT) -> str:
     """Substitute {latest_release} and {variable} placeholders in a hold URL."""
     for name in hold_url_variables(url):
         if not variables or name not in variables:
@@ -290,7 +297,7 @@ def resolve_hold_url(url: str, variables: dict[str, str] | None = None, timeout:
 
 
 def get_upstream_tag(
-    url: str, image_ref: str, variables: dict[str, str] | None = None, timeout: int = 30
+    url: str, image_ref: str, variables: dict[str, str] | None = None, timeout: int = DEFAULT_TIMEOUT
 ) -> str:
     """
     Return the tag an upstream compose file pins for image_ref.
@@ -328,7 +335,7 @@ def check_pullable(
     image_ref: str,
     tag: str,
     platform: str = "linux/amd64",
-    timeout: int = 30,
+    timeout: int = DEFAULT_TIMEOUT,
 ) -> str | None:
     """
     Check that image_ref:tag resolves to an image manifest podman can pull.
@@ -495,8 +502,8 @@ def main():
     parser.add_argument(
         "--timeout",
         type=int,
-        default=30,
-        help="Timeout in seconds for each skopeo command (default: 30)",
+        default=DEFAULT_TIMEOUT,
+        help=f"Timeout in seconds for each skopeo command or HTTP request (default: {DEFAULT_TIMEOUT})",
     )
     parser.add_argument(
         "--updates-only",
@@ -608,22 +615,33 @@ def main():
         # Show progress
         print(f"  Checking {CYAN}{variable}{RESET}...", end=" ", flush=True)
 
+        error = None
         if item["github_repo"]:
             try:
                 tags = [get_latest_release(item["github_repo"], timeout=args.timeout)]
-            except (urllib.error.URLError, OSError, KeyError, json.JSONDecodeError):
+            except TimeoutError:
+                tags, error = None, f"timed out after {args.timeout}s"
+            except urllib.error.URLError as e:
+                tags = None
+                if isinstance(e.reason, TimeoutError):
+                    error = f"timed out after {args.timeout}s"
+            except (OSError, KeyError, json.JSONDecodeError):
                 tags = None
         else:
-            tags = run_skopeo_command(command, timeout=args.timeout)
+            try:
+                tags = run_skopeo_command(command, timeout=args.timeout)
+            except subprocess.TimeoutExpired:
+                tags, error = None, f"timed out after {args.timeout}s"
 
         if tags is None:
-            print(f"{RED}failed{RESET}")
+            print(f"{RED}{'timed out' if error else 'failed'}{RESET}")
             results.append(
                 {
                     **item,
                     "latest_value": None,
                     "status": "error",
                     "all_tags": [],
+                    **({"error": error} if error else {}),
                 }
             )
             continue
