@@ -49,5 +49,8 @@ pangolin_memory_reservation: 512m
 pangolin_log_level: info
 pangolin_traefik_log_level: "{{ pangolin_log_level }}"
 
+# true for an implicit-TLS SMTP port (465), false for STARTTLS (587)
+pangolin_smtp_secure: false
+
 pangolin_host: "{{ pangolin_name }}.{{ pangolin_base_domain }}"
 pangolin_url: https://{{ pangolin_host }}

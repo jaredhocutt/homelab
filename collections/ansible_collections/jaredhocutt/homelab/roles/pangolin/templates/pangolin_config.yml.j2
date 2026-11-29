@@ -36,6 +36,7 @@ email:
   smtp_port: {{ pangolin_smtp_port }}
   smtp_user: {{ pangolin_smtp_user }}
   smtp_pass: {{ pangolin_smtp_password }}
+  smtp_secure: {{ pangolin_smtp_secure | bool | lower }}
   no_reply: {{ pangolin_no_reply }}
 
 flags:
