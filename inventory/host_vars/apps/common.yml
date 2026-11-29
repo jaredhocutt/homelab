@@ -1,6 +1,8 @@
 ---
 # yamllint disable rule:line-length
 
+ansible_python_interpreter: /usr/bin/python3
+
 common_traefik_domain: "{{ lookup('jaredhocutt.homelab.bws', 'apps_common_traefik_domain') }}"
 
 shared_volume_download_books: download-books
