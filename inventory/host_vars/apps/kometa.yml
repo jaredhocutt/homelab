@@ -1,0 +1,28 @@
+---
+# yamllint disable rule:line-length
+
+kometa_image_tag: v2.5.5  # skopeo list-tags docker://docker.io/kometateam/kometa | jq -r '.Tags[] | select(test("^v[0-9]"))'
+
+kometa_container_env:
+  KOMETA_READ_ONLY_CONFIG: "true"
+  # Clear of dnf-automatic's 04:30 upgrade and reboot
+  KOMETA_TIMES: "06:00"
+
+# Each KOMETA_<NAME> env var fills <<name>> in config.yml (lowercased; an
+# underscore in <NAME> becomes a dash, so keep names to one word)
+kometa_secrets:
+  kometa_plex_token: "{{ lookup('jaredhocutt.homelab.bws', 'kometa_plex_token') }}"
+  kometa_tmdb_api_key: "{{ lookup('jaredhocutt.homelab.bws', 'kometa_tmdb_api_key') }}"
+  kometa_tautulli_api_key: "{{ lookup('jaredhocutt.homelab.bws', 'kometa_tautulli_api_key') }}"
+  kometa_radarr_api_key: "{{ lookup('jaredhocutt.homelab.bws', 'kometa_radarr_api_key') }}"
+  kometa_sonarr_api_key: "{{ lookup('jaredhocutt.homelab.bws', 'kometa_sonarr_api_key') }}"
+  kometa_healthchecks_uuid: "{{ lookup('jaredhocutt.homelab.bws', 'kometa_healthchecks_uuid') }}"
+  kometa_mdblist_api_key: "{{ lookup('jaredhocutt.homelab.bws', 'kometa_mdblist_api_key') }}"
+kometa_container_secrets:
+  - kometa_plex_token,type=env,target=KOMETA_PLEXTOKEN
+  - kometa_tmdb_api_key,type=env,target=KOMETA_TMDBKEY
+  - kometa_tautulli_api_key,type=env,target=KOMETA_TAUTULLIKEY
+  - kometa_radarr_api_key,type=env,target=KOMETA_RADARRKEY
+  - kometa_sonarr_api_key,type=env,target=KOMETA_SONARRKEY
+  - kometa_healthchecks_uuid,type=env,target=KOMETA_HCUUID
+  - kometa_mdblist_api_key,type=env,target=KOMETA_MDBLISTKEY

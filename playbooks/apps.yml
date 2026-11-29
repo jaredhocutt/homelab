@@ -130,6 +130,11 @@
         newt_container_secrets: "{{ newt_karakeep_container_secrets }}"
       tags: [newt, karakeep]
 
+    - name: Install kometa
+      ansible.builtin.import_role:
+        name: jaredhocutt.homelab.kometa
+      tags: [kometa]
+
     - name: Install lubelogger
       ansible.builtin.import_role:
         name: jaredhocutt.homelab.lubelogger
