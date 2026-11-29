@@ -45,6 +45,7 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify: Restart {{ sabnzbd_name }}
   become: true
   no_log: true
   loop: "{{ sabnzbd_secrets_combined | dict2items }}"

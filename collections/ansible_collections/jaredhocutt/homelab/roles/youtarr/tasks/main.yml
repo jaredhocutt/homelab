@@ -47,6 +47,9 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify:
+    - Restart {{ youtarr_name }}
+    - Restart mariadb for {{ youtarr_name }}
   become: true
   no_log: true
   loop: "{{ youtarr_secrets_combined | dict2items }}"

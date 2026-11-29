@@ -48,6 +48,9 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify:
+    - Restart {{ homebox_name }}
+    - Restart postgres for {{ homebox_name }}
   become: true
   no_log: true
   loop: "{{ homebox_secrets_combined | dict2items }}"

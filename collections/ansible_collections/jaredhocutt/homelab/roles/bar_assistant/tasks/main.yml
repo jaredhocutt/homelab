@@ -51,6 +51,11 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify:
+    - Restart {{ bar_assistant_name }}
+    - Restart salt_rim for {{ bar_assistant_name }}
+    - Restart redis for {{ bar_assistant_name }}
+    - Restart meilisearch for {{ bar_assistant_name }}
   become: true
   no_log: true
   loop: "{{ bar_assistant_secrets_combined | dict2items }}"

@@ -26,6 +26,7 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify: Restart {{ pangolin_cli_name }}
   become: true
   no_log: true
   loop: "{{ pangolin_cli_secrets_combined | dict2items }}"

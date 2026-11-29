@@ -42,6 +42,10 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify:
+    - Restart {{ pangolin_name }}
+    - Restart gerbil for {{ pangolin_name }}
+    - Restart traefik for {{ pangolin_name }}
   become: true
   no_log: true
   loop: "{{ pangolin_secrets_combined | dict2items }}"

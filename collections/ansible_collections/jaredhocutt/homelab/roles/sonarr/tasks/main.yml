@@ -45,6 +45,7 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify: Restart {{ sonarr_name }}
   become: true
   no_log: true
   loop: "{{ sonarr_secrets_combined | dict2items }}"

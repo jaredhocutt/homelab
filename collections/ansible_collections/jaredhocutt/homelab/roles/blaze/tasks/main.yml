@@ -45,6 +45,7 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify: Restart {{ blaze_name }}
   become: true
   no_log: true
   loop: "{{ blaze_secrets_combined | dict2items }}"

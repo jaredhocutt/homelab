@@ -56,6 +56,13 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify:
+    - Restart {{ postiz_name }}
+    - Restart postgres for {{ postiz_name }}
+    - Restart redis for {{ postiz_name }}
+    - Restart temporal for {{ postiz_name }}
+    - Restart temporal-postgres for {{ postiz_name }}
+    - Restart temporal-elasticsearch for {{ postiz_name }}
   become: true
   no_log: true
   loop: "{{ postiz_secrets_combined | dict2items }}"

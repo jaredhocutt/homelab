@@ -93,6 +93,7 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify: Restart {{ palworld_name }}
   become: true
   no_log: true
   loop: "{{ palworld_secrets_combined | dict2items }}"

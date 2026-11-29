@@ -45,6 +45,7 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify: Restart {{ go2rtc_name }}
   become: true
   no_log: true
   loop: "{{ go2rtc_secrets_combined | dict2items }}"

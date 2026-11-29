@@ -47,6 +47,9 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify:
+    - Restart {{ board_game_tracker_name }}
+    - Restart postgres for {{ board_game_tracker_name }}
   become: true
   no_log: true
   loop: "{{ board_game_tracker_secrets_combined | dict2items }}"

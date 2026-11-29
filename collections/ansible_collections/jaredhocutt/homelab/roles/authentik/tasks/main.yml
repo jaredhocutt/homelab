@@ -47,6 +47,10 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify:
+    - Restart server for {{ authentik_name }}
+    - Restart worker for {{ authentik_name }}
+    - Restart postgres for {{ authentik_name }}
   become: true
   no_log: true
   loop: "{{ authentik_secrets_combined | dict2items }}"

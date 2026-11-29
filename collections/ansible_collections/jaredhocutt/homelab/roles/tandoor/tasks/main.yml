@@ -47,6 +47,9 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify:
+    - Restart {{ tandoor_name }}
+    - Restart postgres for {{ tandoor_name }}
   become: true
   no_log: true
   loop: "{{ tandoor_secrets_combined | dict2items }}"

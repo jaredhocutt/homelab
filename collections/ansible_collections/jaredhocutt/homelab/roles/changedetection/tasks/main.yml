@@ -47,6 +47,9 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify:
+    - Restart {{ changedetection_name }}
+    - Restart browser for {{ changedetection_name }}
   become: true
   no_log: true
   loop: "{{ changedetection_secrets_combined | dict2items }}"

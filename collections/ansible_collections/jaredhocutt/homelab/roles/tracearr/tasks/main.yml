@@ -49,6 +49,10 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify:
+    - Restart {{ tracearr_name }}
+    - Restart timescaledb for {{ tracearr_name }}
+    - Restart redis for {{ tracearr_name }}
   become: true
   no_log: true
   loop: "{{ tracearr_secrets_combined | dict2items }}"

@@ -49,6 +49,10 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify:
+    - Restart {{ karakeep_name }}
+    - Restart browserless for {{ karakeep_name }}
+    - Restart meilisearch for {{ karakeep_name }}
   become: true
   no_log: true
   loop: "{{ karakeep_secrets_combined | dict2items }}"

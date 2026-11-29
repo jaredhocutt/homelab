@@ -55,6 +55,13 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify:
+    - Restart {{ paperless_name }}
+    - Restart postgres for {{ paperless_name }}
+    - Restart redis for {{ paperless_name }}
+    - Restart gotenberg for {{ paperless_name }}
+    - Restart tika for {{ paperless_name }}
+    - Restart ai for {{ paperless_name }}
   become: true
   no_log: true
   loop: "{{ paperless_secrets_combined | dict2items }}"

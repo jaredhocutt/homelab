@@ -47,6 +47,9 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify:
+    - Restart {{ snipe_it_name }}
+    - Restart mariadb for {{ snipe_it_name }}
   become: true
   no_log: true
   loop: "{{ snipe_it_secrets_combined | dict2items }}"

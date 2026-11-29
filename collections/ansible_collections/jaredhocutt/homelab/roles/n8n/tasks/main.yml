@@ -51,6 +51,12 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify:
+    - Restart {{ n8n_name }}
+    - Restart worker for {{ n8n_name }}
+    - Restart postgres for {{ n8n_name }}
+    - Restart redis for {{ n8n_name }}
+    - Restart runners for {{ n8n_name }}
   become: true
   no_log: true
   loop: "{{ n8n_secrets_combined | dict2items }}"

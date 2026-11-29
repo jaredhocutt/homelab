@@ -45,6 +45,7 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify: Restart {{ seerr_name }}
   become: true
   no_log: true
   loop: "{{ seerr_secrets_combined | dict2items }}"

@@ -47,6 +47,9 @@
     name: "{{ item.key }}"
     data: "{{ item.value }}"
     state: present
+  notify:
+    - Restart {{ romm_name }}
+    - Restart mariadb for {{ romm_name }}
   become: true
   no_log: true
   loop: "{{ romm_secrets_combined | dict2items }}"
