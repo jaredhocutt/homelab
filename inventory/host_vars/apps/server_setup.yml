@@ -2,6 +2,10 @@
 # yamllint disable rule:line-length
 
 server_setup_dnf_automatic: true
+# Half an hour after edge (the 04:00 default), so edge's Pangolin is back up
+# before apps reboots and its newt sidecars reconnect. A reboot here then also
+# restarts every newt, fresh, against a running Pangolin.
+server_setup_dnf_automatic_on_calendar: "*-*-* 04:30:00 America/New_York"
 
 _additional_users:
   - fullname: "{{ lookup('jaredhocutt.homelab.bws', 'server_user_3_fullname') }}"

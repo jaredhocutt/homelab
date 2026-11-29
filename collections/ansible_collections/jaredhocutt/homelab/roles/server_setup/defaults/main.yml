@@ -39,6 +39,12 @@ server_setup_cockpit_services:
 # listens on every address and the firewalld zone allows it.
 server_setup_cockpit_localhost_only: true
 
+# When dnf-automatic.timer fires, as a systemd OnCalendar expression. It
+# replaces the stock schedule (06:00 plus a random delay of up to an hour) and
+# fires with no random delay, so an Uptime Kuma maintenance window can match it.
+# Keep the time zone in it, so the time doesn't depend on each host's clock
+# setting.
+server_setup_dnf_automatic_on_calendar: "*-*-* 04:00:00 America/New_York"
 server_setup_dnf_automatic_upgrade_type: default
 server_setup_dnf_automatic_reboot: when-needed
 server_setup_dnf_automatic_emit_via:

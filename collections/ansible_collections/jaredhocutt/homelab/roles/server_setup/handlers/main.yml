@@ -15,6 +15,13 @@
     state: reloaded
   become: true
 
+- name: Restart dnf-automatic.timer
+  ansible.builtin.systemd:
+    name: dnf-automatic.timer
+    state: restarted
+    daemon_reload: true
+  become: true
+
 - name: Restart cockpit.socket
   ansible.builtin.systemd:
     name: cockpit.socket

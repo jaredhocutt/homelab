@@ -77,6 +77,59 @@
       loop_control:
         label: "{{ item.item }}"
 
+    - name: Create the directories Cockpit's automatic updates write to
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      become: true
+      loop:
+        - /etc/dnf/dnf5-plugins
+        - /etc/systemd/system/dnf5-automatic.timer.d
+
+    # As Cockpit's Software Updates page writes them for a daily 04:00 schedule
+    - name: Write the files Cockpit's automatic updates leave behind
+      ansible.builtin.copy:
+        dest: "{{ item.dest }}"
+        content: "{{ item.content }}"
+        mode: "0644"
+      become: true
+      loop:
+        - dest: /etc/systemd/system/dnf5-automatic.timer.d/time.conf
+          content: "[Timer]\nOnBootSec=\nOnCalendar= 04:00\n"
+        - dest: /etc/dnf/dnf5-plugins/automatic.conf
+          content: "[commands]\nupgrade_type = security\n"
+      loop_control:
+        label: "{{ item.dest }}"
+
+    - name: Rerun the dnf-automatic tasks over Cockpit's files
+      ansible.builtin.include_role:
+        name: jaredhocutt.homelab.server_setup
+        tasks_from: dnf_automatic
+
+    - name: Stat Cockpit's deprecated dnf-automatic configuration
+      ansible.builtin.stat:
+        path: /etc/dnf/dnf5-plugins/automatic.conf
+      register: cockpit_dnf_config
+
+    - name: Assert Cockpit's deprecated configuration is gone
+      ansible.builtin.assert:
+        that: not cockpit_dnf_config.stat.exists
+
+    - name: Get the dnf-automatic timer
+      ansible.builtin.systemd:
+        name: dnf-automatic.timer
+      register: dnf_automatic_timer
+
+    # Only the drop-in's entry: the stock 06:00 one was cleared
+    - name: Assert dnf-automatic fires only at the configured time
+      ansible.builtin.assert:
+        that:
+          - dnf_automatic_timer.status.TimersCalendar is search('OnCalendar=\*-\*-\* 04:00:00 America/New_York')
+          - dnf_automatic_timer.status.TimersCalendar.split('OnCalendar=') | length == 2
+          - dnf_automatic_timer.status.RandomizedDelayUSec == '0'
+        fail_msg: "{{ dnf_automatic_timer.status.TimersCalendar }} (random delay {{ dnf_automatic_timer.status.RandomizedDelayUSec }})"
+
     - name: Rerun server_setup with the features turned off
       ansible.builtin.include_role:
         name: jaredhocutt.homelab.server_setup
@@ -141,6 +194,7 @@
         - /etc/systemd/system/cockpit.socket.d/listen.conf
         - /etc/fail2ban/jail.d/sshd.conf
         - /etc/dnf/automatic.conf
+        - /etc/systemd/system/dnf5-automatic.timer.d
 
     - name: Assert the features' packages and files are gone
       ansible.builtin.assert:

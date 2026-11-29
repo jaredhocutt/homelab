@@ -15,6 +15,52 @@
     mode: "0644"
   become: true
 
+# Cockpit's Software Updates page writes this deprecated path. dnf5 reads it
+# before /etc/dnf/automatic.conf, so it fills in anything the template leaves
+# out
+- name: Remove deprecated dnf-automatic configuration
+  ansible.builtin.file:
+    path: /etc/dnf/dnf5-plugins/automatic.conf
+    state: absent
+  become: true
+
+# A bad expression would leave the timer with nothing to fire on
+- name: Check the dnf-automatic schedule
+  ansible.builtin.command:
+    argv:
+      - systemd-analyze
+      - calendar
+      - "{{ server_setup_dnf_automatic_on_calendar }}"
+  changed_when: false
+
+# The drop-in goes on dnf5-automatic.timer, the unit that dnf-automatic.timer
+# is an alias of
+- name: Create dnf5-automatic.timer drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/dnf5-automatic.timer.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+# OnCalendar is a list: the empty line clears the stock 06:00 entry, without
+# which the timer would fire at both times. Takes over the file Cockpit's
+# Software Updates page writes, which lacks that line.
+- name: Set the dnf-automatic schedule
+  ansible.builtin.template:
+    src: dnf-automatic-timer.conf.j2
+    dest: /etc/systemd/system/dnf5-automatic.timer.d/time.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart dnf-automatic.timer
+  become: true
+
+# Handlers first, so the timer's first start already uses the drop-in
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
+
 - name: Enable and start dnf-automatic.timer
   ansible.builtin.systemd:
     name: dnf-automatic.timer

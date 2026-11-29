@@ -11,9 +11,19 @@
 
 - name: Remove dnf-automatic configuration
   ansible.builtin.file:
-    path: /etc/dnf/automatic.conf
+    path: "{{ item }}"
     state: absent
   become: true
+  loop:
+    - /etc/dnf/automatic.conf
+    - /etc/dnf/dnf5-plugins/automatic.conf
+
+- name: Remove dnf-automatic schedule drop-in
+  ansible.builtin.file:
+    path: /etc/systemd/system/dnf5-automatic.timer.d
+    state: absent
+  become: true
+  register: _server_setup_dnf_automatic_dropin
 
 - name: Remove dnf-automatic
   ansible.builtin.dnf:
@@ -22,3 +32,9 @@
     # Also removes dependencies nothing else needs (as dnf autoremove would)
     autoremove: true
   become: true
+
+- name: Reload systemd daemon
+  ansible.builtin.systemd:
+    daemon_reload: true
+  become: true
+  when: _server_setup_dnf_automatic_dropin.changed  # noqa: no-handler
