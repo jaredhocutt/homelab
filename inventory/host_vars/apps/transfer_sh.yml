@@ -1,7 +1,7 @@
 ---
 # yamllint disable rule:line-length
 
-transfer_sh_image_tag: v1.6.1-noroot  # skopeo list-tags docker://docker.io/dutchcoders/transfer.sh | jq -r '.Tags[] | select(test("^v[0-9\\.]+\\-noroot$"))'
+transfer_sh_image_tag: v1.7.0-noroot  # skopeo list-tags docker://docker.io/dutchcoders/transfer.sh | jq -r '.Tags[] | select(test("^v[0-9\\.]+\\-noroot$"))'
 
 transfer_sh_container_env:
   HTTP_AUTH_USER: "{{ lookup('jaredhocutt.homelab.bws', 'transfer_sh_http_auth_user') }}"
