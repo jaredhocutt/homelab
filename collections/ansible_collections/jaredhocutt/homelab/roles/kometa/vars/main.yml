@@ -2,6 +2,14 @@
 # vars file for jaredhocutt.homelab.kometa
 
 ###############################################################################
+# Config Files
+###############################################################################
+
+kometa_config_header: |
+  # Managed by Ansible (jaredhocutt.homelab.kometa). Edits here are overwritten;
+  # change kometa_config / kometa_config_files in the inventory instead.
+
+###############################################################################
 # Environment
 ###############################################################################
 

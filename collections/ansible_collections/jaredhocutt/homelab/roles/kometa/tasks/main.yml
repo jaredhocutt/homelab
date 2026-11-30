@@ -1,6 +1,18 @@
 ---
 # tasks file for jaredhocutt.homelab.kometa
 
+- name: Check config file paths
+  ansible.builtin.assert:
+    that:
+      - item is not abs
+      - "'..' not in item.split('/')"
+      - item != 'config.yml'
+    fail_msg: >-
+      kometa_config_files key '{{ item }}' must be a relative path inside
+      /config, without '..', and not config.yml (use kometa_config for that)
+    quiet: true
+  loop: "{{ kometa_config_files.keys() | list }}"
+
 - name: Pull container images
   containers.podman.podman_image:
     name: "{{ item.image }}:{{ item.image_tag }}"
@@ -31,6 +43,7 @@
   loop: "{{ kometa_volumes_combined }}"
   loop_control:
     label: "{{ item.name }}"
+  register: _kometa_created_volumes
 
 - name: Create secrets
   containers.podman.podman_secret:
@@ -41,6 +54,52 @@
   become: true
   no_log: true
   loop: "{{ kometa_secrets_combined | dict2items }}"
+
+- name: Write config files
+  when: kometa_config | length > 0
+  block:
+    - name: Reload systemd daemon
+      ansible.builtin.systemd:
+        daemon_reload: true
+      become: true
+      when: _kometa_created_volumes.changed  # noqa: no-handler
+
+    - name: Start config volume service to create it
+      ansible.builtin.systemd:
+        name: "{{ kometa_volume_config }}-volume.service"
+        state: started
+      become: true
+
+    - name: Get config volume info
+      containers.podman.podman_volume_info:
+        name: "{{ kometa_volume_config }}"
+      become: true
+      register: _kometa_config_volume_info
+
+    - name: Create config file directories
+      ansible.builtin.file:
+        path: "{{ _kometa_config_volume_info.volumes[0].Mountpoint }}/{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      become: true
+      loop: "{{ kometa_config_files.keys() | map('dirname') | select | unique | list }}"
+
+    - name: Create config files
+      ansible.builtin.copy:
+        content: >-
+          {{ kometa_config_header ~ (item.value if item.value is string
+          else item.value | to_nice_yaml(indent=2, sort_keys=False, width=1000)) }}
+        dest: "{{ _kometa_config_volume_info.volumes[0].Mountpoint }}/{{ item.key }}"
+        owner: root
+        group: root
+        mode: "0600"
+      notify: Restart {{ kometa_name }}
+      become: true
+      loop: "{{ {'config.yml': kometa_config} | combine(kometa_config_files) | dict2items }}"
+      loop_control:
+        label: "{{ item.key }}"
 
 - name: Create kometa container
   containers.podman.podman_container:

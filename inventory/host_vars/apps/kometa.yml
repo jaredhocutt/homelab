@@ -8,7 +8,7 @@ kometa_container_env:
   # Clear of dnf-automatic's 04:30 upgrade and reboot
   KOMETA_TIMES: "06:00"
 
-# Each KOMETA_<NAME> env var fills <<name>> in config.yml (lowercased; an
+# Each KOMETA_<NAME> env var fills <<name>> in kometa_config (lowercased; an
 # underscore in <NAME> becomes a dash, so keep names to one word)
 kometa_secrets:
   kometa_plex_token: "{{ lookup('jaredhocutt.homelab.bws', 'kometa_plex_token') }}"
@@ -26,3 +26,227 @@ kometa_container_secrets:
   - kometa_sonarr_api_key,type=env,target=KOMETA_SONARRKEY
   - kometa_healthchecks_uuid,type=env,target=KOMETA_HCUUID
   - kometa_mdblist_api_key,type=env,target=KOMETA_MDBLISTKEY
+
+# Written to /config/config.yml (read-only for Kometa, see
+# KOMETA_READ_ONLY_CONFIG). Schema:
+# https://raw.githubusercontent.com/Kometa-Team/Kometa/nightly/json-schema/config-schema.json
+kometa_config:
+  libraries:
+    Movies:
+      collection_files:
+        - default: basic
+        - default: imdb
+        - default: tautulli
+        - default: decade
+        - default: seasonal
+          template_variables:
+            schedule_years: range(12/16-01/14)
+            schedule_easter: range(03/10-04/30)
+            schedule_independence: range(06/13-07/21)
+            schedule_halloween: range(10/01-11/10)
+            schedule_christmas: range(11/01-01/10)
+        - file: config/collections/movies.yml
+      overlay_files:
+        - default: ribbon
+        - default: resolution
+        - default: content_rating_us_movie
+          template_variables:
+            horizontal_align: left
+            vertical_align: top
+            vertical_offset: 15
+            horizontal_offset: 335
+            back_align: left
+            back_color: '#0000'
+      metadata_files:
+        - file: config/metadata/mediux_movies.yml
+
+    TV Shows:
+      collection_files:
+        - default: basic
+        - default: imdb
+        - default: tautulli
+        - default: decade
+      overlay_files:
+        - default: ribbon
+        - default: resolution
+          template_variables:
+            builder_level: episode
+        - default: content_rating_us_show
+          template_variables:
+            builder_level: episode
+            horizontal_align: left
+            vertical_align: top
+            vertical_offset: 15
+            horizontal_offset: 335
+            back_align: left
+            back_color: '#0000'
+      metadata_files:
+        - file: config/metadata/mediux_tv.yml
+
+  settings:
+    run_order:
+      - operations
+      - metadata
+      - collections
+      - overlays
+    cache: true
+    cache_expiration: 60
+    asset_directory: config/assets
+    asset_folders: true
+    asset_depth: 0
+    create_asset_folders: false
+    prioritize_assets: false
+    dimensional_asset_rename: false
+    download_url_assets: true
+    show_missing_season_assets: false
+    show_missing_episode_assets: false
+    show_asset_not_needed: false
+    sync_mode: append
+    minimum_items: 1
+    default_collection_order:
+    delete_below_minimum: true
+    delete_not_scheduled: false
+    run_again_delay: 2
+    missing_only_released: false
+    only_filter_missing: false
+    auto_sort_hubs:
+    show_unmanaged: false
+    show_unconfigured: false
+    show_filtered: false
+    show_unfiltered: false
+    show_options: true
+    show_missing: false
+    show_missing_assets: false
+    save_report: false
+    tvdb_language: eng
+    ignore_ids:
+    ignore_imdb_ids:
+    item_refresh_delay: 0
+    playlist_sync_to_users: all
+    playlist_exclude_users:
+    playlist_report: false
+    verify_ssl: true
+    custom_repo:
+    overlay_artwork_filetype: jpg
+    overlay_artwork_quality: 75
+
+  webhooks:
+    error:
+    version:
+    delete:
+    run_start: https://healthchecks.int.hocutt.net/ping/<<hcuuid>>/start
+    run_end: https://healthchecks.int.hocutt.net/ping/<<hcuuid>>
+
+  plex:
+    url: https://plex.int.hocutt.net
+    token: <<plextoken>>
+    timeout: 60
+    db_cache: 6144
+    clean_bundles: false
+    empty_trash: false
+    optimize: false
+    verify_ssl:
+
+  tmdb:
+    apikey: <<tmdbkey>>
+    language: en
+    cache_expiration: 60
+    region:
+
+  mdblist:
+    apikey: <<mdblistkey>>
+    cache_expiration: 60
+
+  tautulli:
+    url: https://tautulli.int.hocutt.net
+    apikey: <<tautullikey>>
+
+  radarr:
+    url: https://radarr.int.hocutt.net
+    token: <<radarrkey>>
+    add_missing: false
+    root_folder_path: /mnt/data/media/library/movies
+    monitor: true
+    availability: released
+    quality_profile: HD Bluray + WEB
+    add_existing: false
+    upgrade_existing: false
+    monitor_existing: false
+    ignore_cache: false
+    tag: kometa
+    search: false
+    radarr_path:
+    plex_path:
+
+  sonarr:
+    url: https://sonarr.int.hocutt.net
+    token: <<sonarrkey>>
+    add_missing: false
+    root_folder_path: /mnt/data/media/library/tv
+    monitor: all
+    quality_profile: WEB-1080p (Alternative)
+    # Sonarr v4 has no language profiles, supresses a warning in the logs
+    language_profile:
+    series_type: standard
+    season_folder: true
+    add_existing: false
+    upgrade_existing: false
+    monitor_existing: false
+    ignore_cache: false
+    tag: kometa
+    search: false
+    cutoff_search: false
+    sonarr_path:
+    plex_path:
+
+# Written under /config at each key's path
+kometa_config_files:
+  collections/movies.yml:
+    dynamic_collections:
+      TMDb Collections:
+        type: tmdb_collection
+        remove_suffix: Collection
+        remove_prefix: The
+
+  metadata/mediux_movies.yml:
+    metadata:
+      862:  # Toy Story (1995) Poster by Olivier_286 on MediUX. https://mediux.pro/sets/15639
+        url_poster: https://api.mediux.pro/assets/184ff968-9ec1-48e2-9dd1-fe9c54becb68
+        url_background: https://api.mediux.pro/assets/e2f64e6d-bea8-4fbf-8c1c-22f1c004e756
+      863:  # Toy Story 2 (1999) Poster by Olivier_286 on MediUX. https://mediux.pro/sets/15639
+        url_poster: https://api.mediux.pro/assets/a5412aa1-f1a2-4526-a52f-707683be7d10
+        url_background: https://api.mediux.pro/assets/f6d75caa-4084-47c3-9a99-58b56ea7b99a
+      10193:  # Toy Story 3 (2010) Poster by Olivier_286 on MediUX. https://mediux.pro/sets/15639
+        url_poster: https://api.mediux.pro/assets/8ba12a44-80db-422e-9a46-93a560466916
+        url_background: https://api.mediux.pro/assets/9e703844-5528-469d-9988-63f505239892
+      301528:  # Toy Story 4 (2019) Poster by Olivier_286 on MediUX. https://mediux.pro/sets/15639
+        url_poster: https://api.mediux.pro/assets/87a42096-f1df-4e3d-abce-aa6cf7ca191d
+        url_background: https://api.mediux.pro/assets/07c72cf2-30de-474c-a106-358d6613b7b7
+
+  metadata/mediux_tv.yml:
+    metadata:
+      72108:  # TVDB id for NCIS. Set by RuviLev on MediUX. https://mediux.pro/sets/15148
+        url_poster: https://api.mediux.pro/assets/4d96bfe7-9119-4ad3-9966-06570d7c7cab
+        seasons:
+          1: {url_poster: https://api.mediux.pro/assets/f9f61858-d6c9-45ae-baa9-69d48aec2270}
+          2: {url_poster: https://api.mediux.pro/assets/87207f28-d515-4789-b015-11f2b4e33181}
+          3: {url_poster: https://api.mediux.pro/assets/be492d23-7817-4dad-a743-32b06a1ee31c}
+          4: {url_poster: https://api.mediux.pro/assets/b9489aa3-da15-4e36-b180-d9ae1680423c}
+          5: {url_poster: https://api.mediux.pro/assets/822bbe24-8703-4f26-9577-3ae61ba7232c}
+          6: {url_poster: https://api.mediux.pro/assets/accc1916-ff6f-4db2-b6e4-02d0b46cab8e}
+          7: {url_poster: https://api.mediux.pro/assets/c3afd91e-11a3-42d8-acf3-6689d73ac207}
+          8: {url_poster: https://api.mediux.pro/assets/80765a7c-4aa7-4b1e-8e17-17cd3168ff9e}
+          9: {url_poster: https://api.mediux.pro/assets/0ef70a0d-463e-4a4e-9fe1-a1dadec4e12a}
+          10: {url_poster: https://api.mediux.pro/assets/d43bb021-cc85-42a5-b0ab-83f275d264b9}
+          11: {url_poster: https://api.mediux.pro/assets/07165865-06ff-47d2-b024-836dce65de41}
+          12: {url_poster: https://api.mediux.pro/assets/2cf3047e-ec27-4315-b34f-ad6a9e251bc3}
+          13: {url_poster: https://api.mediux.pro/assets/a4e17222-81f3-403d-8201-878347f924ee}
+          14: {url_poster: https://api.mediux.pro/assets/9417069c-d350-4a7b-88f8-6df836e3491e}
+          15: {url_poster: https://api.mediux.pro/assets/7a2c23ad-64f6-4533-b164-7eb08150dbe0}
+          16: {url_poster: https://api.mediux.pro/assets/d5973537-bc63-432a-b271-141489dbfd2c}
+          17: {url_poster: https://api.mediux.pro/assets/8b4dfb83-6033-4400-9ef1-15b0949a5175}
+          18: {url_poster: https://api.mediux.pro/assets/22fc1293-d56b-4389-be96-1f4d4a9045a7}
+          19: {url_poster: https://api.mediux.pro/assets/acf12671-794c-4b74-a397-9b0887d4e1bf}
+          20: {url_poster: https://api.mediux.pro/assets/33ef141d-8fb9-40fe-8c99-fc78240ac1ee}
+          21: {url_poster: https://api.mediux.pro/assets/8d03dd34-4f24-45f0-825d-ec8e15de5a5f}
+          22: {url_poster: https://api.mediux.pro/assets/0ce0d078-f82f-4bc6-b113-d5c891395c36}

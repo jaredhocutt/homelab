@@ -2,6 +2,31 @@
 - name: Converge
   hosts: all
   gather_facts: false
+  vars:
+    kometa_container_env:
+      KOMETA_TIMES: "06:00"
+    kometa_secrets:
+      kometa_test_token: molecule
+    kometa_container_secrets:
+      - kometa_test_token,type=env,target=KOMETA_TESTTOKEN
+    kometa_config:
+      plex:
+        url: https://plex.localhost
+        token: <<testtoken>>
+      webhooks:
+        run_end: https://healthchecks.localhost/ping/<<testtoken>>
+      libraries:
+        Movies:
+          collection_files:
+            - file: config/collections/movies.yml
+    kometa_config_files:
+      collections/movies.yml:
+        dynamic_collections:
+          TMDb Collections:
+            type: tmdb_collection
+      metadata/notes.yml: |
+        # Written as is
+        metadata: {}
   tasks:
     - name: Include kometa role
       ansible.builtin.include_role:

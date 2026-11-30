@@ -8,6 +8,16 @@ kometa_image_tag: latest
 
 kometa_volume_config: "{{ kometa_name }}-config"
 
+# Kometa's config.yml, as data. Left empty, the role doesn't manage the config
+# and Kometa keeps whatever is in the volume. Secrets go in as <<name>>
+# placeholders, filled from KOMETA_<NAME> env vars (see README).
+kometa_config: {}
+
+# Other files in /config, keyed by path relative to /config (for example
+# collections/movies.yml). A dict value is written as YAML; a string value is
+# written as is. Only written when kometa_config is set.
+kometa_config_files: {}
+
 kometa_secrets: {}
 kometa_volumes: []
 
