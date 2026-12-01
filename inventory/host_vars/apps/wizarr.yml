@@ -1,0 +1,11 @@
+---
+# yamllint disable rule:line-length
+
+wizarr_image_tag: v2026.10.1  # skopeo list-tags docker://ghcr.io/wizarrrr/wizarr | jq -r '.Tags[] | select(test("^v[0-9\\.]+$"))'
+
+newt_wizarr_secrets:
+  newt_wizarr_newt_id: "{{ lookup('jaredhocutt.homelab.bws', 'newt_wizarr_newt_id') }}"
+  newt_wizarr_newt_secret: "{{ lookup('jaredhocutt.homelab.bws', 'newt_wizarr_newt_secret') }}"
+newt_wizarr_container_secrets:
+  - newt_wizarr_newt_id,type=env,target=NEWT_ID
+  - newt_wizarr_newt_secret,type=env,target=NEWT_SECRET

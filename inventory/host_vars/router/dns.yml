@@ -183,6 +183,9 @@ pfsense_dns_hosts:
       - host: warracker
         domain: "{{ pfsense_dns_default_domain }}"
         description: Warracker
+      - host: wizarr
+        domain: "{{ pfsense_dns_default_domain }}"
+        description: Wizarr
       - host: youtarr
         domain: "{{ pfsense_dns_default_domain }}"
         description: Youtarr

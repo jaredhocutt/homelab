@@ -288,6 +288,21 @@
         name: jaredhocutt.homelab.warracker
       tags: [warracker]
 
+    - name: Install wizarr
+      ansible.builtin.import_role:
+        name: jaredhocutt.homelab.wizarr
+      tags: [wizarr]
+
+    - name: Install wizarr newt
+      ansible.builtin.import_role:
+        name: jaredhocutt.homelab.newt
+      vars:
+        newt_name: newt-wizarr
+        newt_attach_to: wizarr
+        newt_secrets: "{{ newt_wizarr_secrets }}"
+        newt_container_secrets: "{{ newt_wizarr_container_secrets }}"
+      tags: [newt, wizarr]
+
     - name: Install youtarr
       ansible.builtin.import_role:
         name: jaredhocutt.homelab.youtarr
