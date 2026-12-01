@@ -153,6 +153,9 @@ pfsense_dns_hosts:
       - host: romm
         domain: "{{ pfsense_dns_default_domain }}"
         description: RomM
+      - host: rustdesk
+        domain: "{{ pfsense_dns_default_domain }}"
+        description: RustDesk
       - host: sabnzbd
         domain: "{{ pfsense_dns_default_domain }}"
         description: SABnzbd

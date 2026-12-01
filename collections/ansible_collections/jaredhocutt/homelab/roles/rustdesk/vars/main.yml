@@ -1,0 +1,83 @@
+---
+# vars file for jaredhocutt.homelab.rustdesk
+
+###############################################################################
+# Environment
+###############################################################################
+
+rustdesk_hbbs_container_env_defaults: {}
+
+# hbbr checks no key unless given one, so anything that reaches it could use
+# it as a relay; "_" loads the key pair hbbs uses from the shared volume
+rustdesk_hbbr_container_env_defaults:
+  KEY: _
+
+###############################################################################
+# Secrets
+###############################################################################
+
+rustdesk_secrets_defaults: {}
+
+rustdesk_secrets_combined: >-
+  {{ rustdesk_secrets_defaults
+  | combine(rustdesk_secrets, recursive=True) }}
+
+rustdesk_hbbs_container_secrets_defaults: []
+
+rustdesk_hbbr_container_secrets_defaults: []
+
+###############################################################################
+# Volumes
+###############################################################################
+
+rustdesk_volumes_defaults:
+  - name: "{{ rustdesk_volume_data }}"
+    options: "{{ rustdesk_volume_data_options | default(omit) }}"
+
+rustdesk_volumes_combined: >-
+  {{ rustdesk_volumes_defaults
+  + rustdesk_volumes }}
+
+# /root is the image's working directory, where hbbs generates its key pair
+# (id_ed25519, id_ed25519.pub) and keeps db_v2.sqlite3. Losing the key means
+# re-entering the new one on every client
+rustdesk_hbbs_container_volumes_defaults:
+  - "{{ rustdesk_volume_data }}.volume:/root"
+
+# The same volume, as upstream shares it: hbbr reads its blocklist.txt and
+# blacklist.txt, and the key when one is set, from its working directory
+rustdesk_hbbr_container_volumes_defaults:
+  - "{{ rustdesk_volume_data }}.volume:/root"
+
+###############################################################################
+# Container Labels
+###############################################################################
+
+# Both websockets share one host, split by path as in upstream's reverse proxy
+# example. hbbs and hbbr trust X-Real-IP unchecked, which Traefik sets itself
+rustdesk_hbbs_container_labels_defaults: >
+  {{ rustdesk_traefik_enable
+  | ternary(lookup('jaredhocutt.homelab.traefik_labels', rustdesk_name ~ '-hbbs', rustdesk_traefik_host, '21118',
+      network=rustdesk_traefik_network, path_prefix='/ws/id',
+      auth=rustdesk_traefik_auth, noauth_paths=rustdesk_traefik_noauth_paths), {}) }}
+
+rustdesk_hbbr_container_labels_defaults: >
+  {{ rustdesk_traefik_enable
+  | ternary(lookup('jaredhocutt.homelab.traefik_labels', rustdesk_name ~ '-hbbr', rustdesk_traefik_host, '21119',
+      network=rustdesk_traefik_network, path_prefix='/ws/relay',
+      auth=rustdesk_traefik_auth, noauth_paths=rustdesk_traefik_noauth_paths), {}) }}
+
+###############################################################################
+# Quadlet Options
+###############################################################################
+
+rustdesk_hbbs_quadlet_options_depends:
+  - |
+    [Unit]
+    Requires={{ rustdesk_name }}-hbbr.service
+    After={{ rustdesk_name }}-hbbr.service
+    [Install]
+    WantedBy={{ rustdesk_name }}-hbbr.service
+rustdesk_hbbs_container_quadlet_options_defaults: "{{ rustdesk_hbbs_quadlet_options_depends }}"
+
+rustdesk_hbbr_container_quadlet_options_defaults: []

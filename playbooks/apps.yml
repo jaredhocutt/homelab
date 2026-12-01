@@ -238,6 +238,11 @@
         name: jaredhocutt.homelab.romm
       tags: [romm]
 
+    - name: Install rustdesk
+      ansible.builtin.import_role:
+        name: jaredhocutt.homelab.rustdesk
+      tags: [rustdesk]
+
     - name: Install sabnzbd
       ansible.builtin.import_role:
         name: jaredhocutt.homelab.sabnzbd

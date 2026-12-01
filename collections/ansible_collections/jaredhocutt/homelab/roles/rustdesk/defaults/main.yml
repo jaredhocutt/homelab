@@ -1,0 +1,45 @@
+---
+# defaults file for jaredhocutt.homelab.rustdesk
+
+rustdesk_name: rustdesk
+
+rustdesk_image: docker.io/rustdesk/rustdesk-server
+rustdesk_image_tag: latest
+
+rustdesk_volume_data: "{{ rustdesk_name }}-data"
+
+rustdesk_traefik_enable: true
+rustdesk_traefik_host: "{{ rustdesk_name }}.{{ common_traefik_domain }}"
+rustdesk_traefik_network: "{{ rustdesk_name }}-proxy"
+rustdesk_traefik_auth: false
+rustdesk_traefik_noauth_paths: []
+
+# RustDesk's own TCP/UDP protocol, which Traefik can't route by hostname, so
+# these are always published: NAT test and ID/rendezvous on hbbs, relay on hbbr
+rustdesk_hbbs_ports:
+  - 21115:21115
+  - 21116:21116
+  - 21116:21116/udp
+rustdesk_hbbr_ports:
+  - 21117:21117
+
+# The web client's websockets, published only when Traefik doesn't route them
+rustdesk_hbbs_websocket_ports:
+  - 21118:21118
+rustdesk_hbbr_websocket_ports:
+  - 21119:21119
+
+rustdesk_secrets: {}
+rustdesk_volumes: []
+
+rustdesk_hbbs_container_env: {}
+rustdesk_hbbs_container_secrets: []
+rustdesk_hbbs_container_volumes: []
+rustdesk_hbbs_container_labels: {}
+rustdesk_hbbs_container_quadlet_options: []
+
+rustdesk_hbbr_container_env: {}
+rustdesk_hbbr_container_secrets: []
+rustdesk_hbbr_container_volumes: []
+rustdesk_hbbr_container_labels: {}
+rustdesk_hbbr_container_quadlet_options: []

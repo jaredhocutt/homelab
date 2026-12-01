@@ -46,11 +46,18 @@ class LookupModule(LookupBase):
             )
         auth = kwargs.get("auth", False)
         noauth_paths = kwargs.get("noauth_paths") or []
+        # Limits the router to one path, for containers that share a host and
+        # split it by path (rustdesk's hbbs and hbbr websockets)
+        path_prefix = kwargs.get("path_prefix")
+
+        rule = f"Host(`{host}`)"
+        if path_prefix:
+            rule = f"{rule} && PathPrefix(`{path_prefix}`)"
 
         labels = {
             "traefik.enable": "true",
             "traefik.docker.network": network,
-            f"traefik.http.routers.{name}.rule": f"Host(`{host}`)",
+            f"traefik.http.routers.{name}.rule": rule,
             f"traefik.http.routers.{name}.entrypoints": entrypoint,
             f"traefik.http.services.{name}.loadbalancer.server.port": str(port),
         }

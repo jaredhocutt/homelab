@@ -1,0 +1,94 @@
+---
+# tasks file for jaredhocutt.homelab.rustdesk
+
+- name: Pull container images
+  containers.podman.podman_image:
+    name: "{{ item.image }}:{{ item.image_tag }}"
+    state: present
+  become: true
+  loop:
+    - image: "{{ rustdesk_image }}"
+      image_tag: "{{ rustdesk_image_tag }}"
+
+- name: Create network
+  containers.podman.podman_network:
+    name: "{{ rustdesk_name }}"
+    driver: bridge
+    disable_dns: false
+    opt:
+      isolate: "true"
+    quadlet_file_mode: "0600"
+    state: quadlet
+  become: true
+
+- name: Attach traefik to proxy network
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.traefik
+    tasks_from: attach
+  vars:
+    traefik_attach_network: "{{ rustdesk_traefik_network }}"
+  when: rustdesk_traefik_enable
+
+- name: Create volumes
+  containers.podman.podman_volume:
+    name: "{{ item.name }}"
+    quadlet_options: "{{ item.options | default(omit) }}"
+    quadlet_file_mode: "0600"
+    state: quadlet
+  become: true
+  loop: "{{ rustdesk_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Create secrets
+  containers.podman.podman_secret:
+    name: "{{ item.key }}"
+    data: "{{ item.value }}"
+    state: present
+  notify:
+    - Restart hbbs for {{ rustdesk_name }}
+    - Restart hbbr for {{ rustdesk_name }}
+  become: true
+  no_log: true
+  loop: "{{ rustdesk_secrets_combined | dict2items }}"
+
+- name: Create hbbr container
+  containers.podman.podman_container:
+    name: "{{ rustdesk_name }}-hbbr"
+    image: "{{ rustdesk_image }}:{{ rustdesk_image_tag }}"
+    network:
+      - "{{ rustdesk_name }}.network"
+      - "{{ rustdesk_traefik_enable | ternary(rustdesk_traefik_network ~ '.network', omit) }}"
+    env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='hbbr') }}"
+    secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='hbbr') }}"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='hbbr') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='hbbr') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='hbbr') }}"
+    publish: "{{ rustdesk_hbbr_ports + (rustdesk_traefik_enable | ternary([], rustdesk_hbbr_websocket_ports)) }}"
+    command: hbbr
+    quadlet_file_mode: "0600"
+    state: quadlet
+  notify: Restart hbbr for {{ rustdesk_name }}
+  become: true
+
+- name: Create hbbs container
+  containers.podman.podman_container:
+    name: "{{ rustdesk_name }}-hbbs"
+    image: "{{ rustdesk_image }}:{{ rustdesk_image_tag }}"
+    network:
+      - "{{ rustdesk_name }}.network"
+      - "{{ rustdesk_traefik_enable | ternary(rustdesk_traefik_network ~ '.network', omit) }}"
+    env: "{{ lookup('jaredhocutt.homelab.container_config', 'env', container='hbbs') }}"
+    secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets', container='hbbs') }}"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes', container='hbbs') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels', container='hbbs') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options', container='hbbs') }}"
+    publish: "{{ rustdesk_hbbs_ports + (rustdesk_traefik_enable | ternary([], rustdesk_hbbs_websocket_ports)) }}"
+    command: hbbs
+    quadlet_file_mode: "0600"
+    state: quadlet
+  notify: Restart hbbs for {{ rustdesk_name }}
+  become: true
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers

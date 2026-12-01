@@ -1,0 +1,81 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  vars:
+    quadlet_dir: /etc/containers/systemd
+    rustdesk_traefik_enable: false
+    expected_quadlets:
+      - rustdesk.network
+      - rustdesk-data.volume
+      - rustdesk-hbbs.container
+      - rustdesk-hbbr.container
+  tasks:
+    - name: Stat each expected quadlet file
+      ansible.builtin.stat:
+        path: "{{ quadlet_dir }}/{{ item }}"
+      register: quadlet_stats
+      loop: "{{ expected_quadlets }}"
+
+    - name: Assert each quadlet file exists with the expected mode
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.size > 0
+          - item.stat.mode == "0600"
+        fail_msg: "Quadlet {{ item.item }} missing or has wrong mode/size"
+      loop: "{{ quadlet_stats.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Read hbbs container quadlet contents
+      ansible.builtin.slurp:
+        src: "{{ quadlet_dir }}/rustdesk-hbbs.container"
+      register: hbbs_quadlet
+
+    - name: Assert hbbs container quadlet has the expected image, network, ports, volume, command, and dependency
+      ansible.builtin.assert:
+        that:
+          - "'docker.io/rustdesk/rustdesk-server' in (hbbs_quadlet.content | b64decode)"
+          - "'Network=rustdesk.network' in (hbbs_quadlet.content | b64decode)"
+          - "'PublishPort=21115:21115' in (hbbs_quadlet.content | b64decode)"
+          - "'PublishPort=21116:21116' in (hbbs_quadlet.content | b64decode)"
+          - "'PublishPort=21116:21116/udp' in (hbbs_quadlet.content | b64decode)"
+          - "'PublishPort=21118:21118' in (hbbs_quadlet.content | b64decode)"
+          - "'rustdesk-data.volume:/root' in (hbbs_quadlet.content | b64decode)"
+          - "'Exec=hbbs' in (hbbs_quadlet.content | b64decode)"
+          - "'Requires=rustdesk-hbbr.service' in (hbbs_quadlet.content | b64decode)"
+          - "'WantedBy=rustdesk-hbbr.service' in (hbbs_quadlet.content | b64decode)"
+
+    - name: Read hbbr container quadlet contents
+      ansible.builtin.slurp:
+        src: "{{ quadlet_dir }}/rustdesk-hbbr.container"
+      register: hbbr_quadlet
+
+    - name: Assert hbbr container quadlet has the expected image, network, ports, volume, command, and key
+      ansible.builtin.assert:
+        that:
+          - "'docker.io/rustdesk/rustdesk-server' in (hbbr_quadlet.content | b64decode)"
+          - "'Network=rustdesk.network' in (hbbr_quadlet.content | b64decode)"
+          - "'PublishPort=21117:21117' in (hbbr_quadlet.content | b64decode)"
+          - "'PublishPort=21119:21119' in (hbbr_quadlet.content | b64decode)"
+          - "'rustdesk-data.volume:/root' in (hbbr_quadlet.content | b64decode)"
+          - "'Exec=hbbr' in (hbbr_quadlet.content | b64decode)"
+          - "'Environment=KEY=_' in (hbbr_quadlet.content | b64decode)"
+
+    - name: Destroy rustdesk
+      ansible.builtin.include_role:
+        name: jaredhocutt.homelab.rustdesk
+        tasks_from: destroy
+
+    - name: Stat each quadlet file after destroy
+      ansible.builtin.stat:
+        path: "{{ quadlet_dir }}/{{ item }}"
+      register: destroyed_stats
+      loop: "{{ expected_quadlets }}"
+
+    - name: Assert destroy removed every quadlet file
+      ansible.builtin.assert:
+        that:
+          - destroyed_stats.results | selectattr('stat.exists') | list | length == 0
+        fail_msg: "Left after destroy: {{ destroyed_stats.results | selectattr('stat.exists') | map(attribute='item') | list }}"
