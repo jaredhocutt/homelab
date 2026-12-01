@@ -159,4 +159,6 @@ paperless_ai_quadlet_options_depends:
     [Unit]
     Requires={{ paperless_name }}.service
     After={{ paperless_name }}.service
+    [Install]
+    WantedBy={{ paperless_name }}.service
 paperless_ai_container_quadlet_options_defaults: "{{ paperless_ai_quadlet_options_depends }}"

@@ -52,4 +52,6 @@ cloudflared_quadlet_options_depends:
     [Unit]
     Requires={{ cloudflared_attach_to }}.service
     After={{ cloudflared_attach_to }}.service
+    [Install]
+    WantedBy={{ cloudflared_attach_to }}.service
 cloudflared_container_quadlet_options_defaults: "{{ cloudflared_quadlet_options_depends if cloudflared_network_mode == 'container' else [] }}"
