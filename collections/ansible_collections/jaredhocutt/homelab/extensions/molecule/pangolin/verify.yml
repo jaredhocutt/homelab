@@ -51,8 +51,8 @@
       ansible.builtin.assert:
         that:
           - "'ghcr.io/fosrl/gerbil' in (gerbil_quadlet.content | b64decode)"
-          - "'AddCapability=NET_ADMIN' in (gerbil_quadlet.content | b64decode)"
-          - "'AddCapability=SYS_MODULE' in (gerbil_quadlet.content | b64decode)"
+          - (gerbil_quadlet.content | b64decode) is search('AddCapability=.*\\bNET_ADMIN\\b')
+          - (gerbil_quadlet.content | b64decode) is search('AddCapability=.*\\bSYS_MODULE\\b')
           - "'80:80' in (gerbil_quadlet.content | b64decode)"
           - "'51820:51820/udp' in (gerbil_quadlet.content | b64decode)"
 

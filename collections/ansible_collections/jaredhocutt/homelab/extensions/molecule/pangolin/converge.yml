@@ -4,6 +4,13 @@
   gather_facts: false
   vars:
     pangolin_base_domain: pangolin.localhost
+    pangolin_server_secret: molecule-test-secret
+    pangolin_traefik_letsencrypt_email: noreply@pangolin.localhost
+    pangolin_no_reply: noreply@pangolin.localhost
+    pangolin_smtp_host: smtp.pangolin.localhost
+    pangolin_smtp_port: 465
+    pangolin_smtp_user: molecule
+    pangolin_smtp_password: molecule-test-password
   tasks:
     - name: Include pangolin role
       ansible.builtin.include_role:
