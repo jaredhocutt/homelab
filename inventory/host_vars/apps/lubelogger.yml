@@ -2,3 +2,6 @@
 # yamllint disable rule:line-length
 
 lubelogger_image_tag: v1.7.5  # skopeo list-tags docker://ghcr.io/hargata/lubelogger | jq -r '.Tags[] | select(test("^v[0-9\\.]+$"))'
+
+lubelogger_container_env:
+  LUBELOGGER_ALLOWED_FILE_EXTENSIONS: .png,.jpg,.jpeg,.pdf,.xls,.xlsx,.docx,.mp4,.mkv,.mov
