@@ -9,10 +9,16 @@ socket_proxy_container_env_allow: >-
   {{ dict(socket_proxy_allow.keys() | map('upper') | map('regex_replace', '^', 'SP_ALLOW_')
   | zip(socket_proxy_allow.values())) }}
 
+# Bridge mode listens on the app's network, so only the app's hostname may connect
+socket_proxy_container_env_network: >-
+  {{ (socket_proxy_network_mode == 'bridge')
+  | ternary({'SP_LISTENIP': '0.0.0.0', 'SP_ALLOWFROM': socket_proxy_attach_to}, {}) }}
+
 # The watchdog stops the proxy when the host socket goes away, and the common
 # Restart=always brings it back. The image has no shell for a healthcheck.
 socket_proxy_container_env_defaults: >-
   {{ {'SP_WATCHDOGINTERVAL': '30', 'SP_STOPONWATCHDOG': 'true'}
+  | combine(socket_proxy_container_env_network)
   | combine(socket_proxy_container_env_allow) }}
 
 ###############################################################################
@@ -50,9 +56,21 @@ socket_proxy_container_labels_defaults: {}
 # Quadlet Options
 ###############################################################################
 
-socket_proxy_quadlet_options_depends:
+# Container mode lives in the app's network namespace, so it needs the app running
+socket_proxy_quadlet_options_depends_container:
   - |
     [Unit]
     Requires={{ socket_proxy_attach_to }}.service
     After={{ socket_proxy_attach_to }}.service
+    [Install]
+    WantedBy={{ socket_proxy_attach_to }}.service
+# Bridge mode serves the app over its network, so the app starts after the proxy
+socket_proxy_quadlet_options_depends_bridge:
+  - |
+    [Unit]
+    Before={{ socket_proxy_attach_to }}.service
+    [Install]
+    WantedBy={{ socket_proxy_attach_to }}.service
+socket_proxy_quadlet_options_depends: >-
+  {{ lookup('ansible.builtin.vars', 'socket_proxy_quadlet_options_depends_' ~ socket_proxy_network_mode) }}
 socket_proxy_container_quadlet_options_defaults: "{{ socket_proxy_quadlet_options_depends }}"

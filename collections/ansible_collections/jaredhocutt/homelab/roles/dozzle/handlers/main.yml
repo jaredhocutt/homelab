@@ -1,0 +1,10 @@
+---
+# handlers file for jaredhocutt.homelab.dozzle
+
+- name: Restart {{ dozzle_name }}
+  ansible.builtin.systemd:
+    name: "{{ dozzle_name }}.service"
+    state: restarted
+    enabled: true
+    daemon_reload: true
+  become: true

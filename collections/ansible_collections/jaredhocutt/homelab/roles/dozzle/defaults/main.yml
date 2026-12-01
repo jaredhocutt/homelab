@@ -1,0 +1,32 @@
+---
+# defaults file for jaredhocutt.homelab.dozzle
+
+dozzle_name: dozzle
+
+dozzle_image: docker.io/amir20/dozzle
+dozzle_image_tag: latest
+
+dozzle_volume_data: "{{ dozzle_name }}-data"
+
+dozzle_traefik_enable: true
+dozzle_traefik_host: "{{ dozzle_name }}.{{ common_traefik_domain }}"
+dozzle_traefik_network: "{{ dozzle_name }}-proxy"
+dozzle_traefik_auth: false
+dozzle_traefik_noauth_paths: []
+dozzle_ports:
+  - 8080:8080
+
+dozzle_secrets: {}
+dozzle_volumes: []
+
+dozzle_container_env: {}
+dozzle_container_secrets: []
+dozzle_container_volumes: []
+dozzle_container_labels: {}
+dozzle_container_quadlet_options: []
+
+# Where Dozzle reaches the Podman API (DOCKER_HOST). The role mounts no
+# socket: attach a socket_proxy instance in bridge mode (Dozzle exits when the
+# API is unreachable) and point this at it (tcp://<socket_proxy_name>:2375),
+# or mount the host socket through dozzle_container_volumes.
+dozzle_docker_host: unix:///var/run/docker.sock

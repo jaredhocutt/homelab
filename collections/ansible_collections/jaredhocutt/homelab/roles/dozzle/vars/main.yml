@@ -1,0 +1,52 @@
+---
+# vars file for jaredhocutt.homelab.dozzle
+
+###############################################################################
+# Environment
+###############################################################################
+
+dozzle_container_env_defaults:
+  DOCKER_HOST: "{{ dozzle_docker_host }}"
+
+###############################################################################
+# Secrets
+###############################################################################
+
+dozzle_secrets_defaults: {}
+
+dozzle_secrets_combined: >-
+  {{ dozzle_secrets_defaults
+  | combine(dozzle_secrets, recursive=True) }}
+
+dozzle_container_secrets_defaults: []
+
+###############################################################################
+# Volumes
+###############################################################################
+
+dozzle_volumes_defaults:
+  - name: "{{ dozzle_volume_data }}"
+    options: "{{ dozzle_volume_data_options | default(omit) }}"
+
+dozzle_volumes_combined: >-
+  {{ dozzle_volumes_defaults
+  + dozzle_volumes }}
+
+dozzle_container_volumes_defaults:
+  - "{{ dozzle_volume_data }}.volume:/data"
+
+###############################################################################
+# Container Labels
+###############################################################################
+
+dozzle_container_labels_defaults: >
+  {{ dozzle_traefik_enable
+  | ternary(lookup('jaredhocutt.homelab.traefik_labels', dozzle_name, dozzle_traefik_host, '8080',
+      network=dozzle_traefik_network,
+      auth=dozzle_traefik_auth, noauth_paths=dozzle_traefik_noauth_paths), {}) }}
+
+###############################################################################
+# Quadlet Options
+###############################################################################
+
+dozzle_container_quadlet_options_defaults: []

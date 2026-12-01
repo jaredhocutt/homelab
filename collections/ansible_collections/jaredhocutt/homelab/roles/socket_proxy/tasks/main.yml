@@ -35,7 +35,7 @@
   containers.podman.podman_container:
     name: "{{ socket_proxy_name }}"
     image: "{{ socket_proxy_image }}:{{ socket_proxy_image_tag }}"
-    network: container:{{ socket_proxy_attach_to }}
+    network: "{{ ('container:' ~ socket_proxy_attach_to) if socket_proxy_network_mode == 'container' else (socket_proxy_network ~ '.network') }}"
     env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
     secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
     volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"

@@ -21,8 +21,17 @@ socket_proxy_podman_socket: /run/podman/podman.sock
 # running the proxy as root
 socket_proxy_user: "65534:0"
 
-# The proxy joins socket_proxy_attach_to's network namespace and listens on
-# 127.0.0.1:2375 there, so only that container reaches it. socket_proxy_allow
+# In container mode the proxy joins socket_proxy_attach_to's network namespace
+# and listens on 127.0.0.1:2375 there, so only that container reaches it. It
+# can't start until that container is running, so an app that exits when the
+# API is unreachable (dozzle) needs bridge mode: the proxy joins the app's
+# network (socket_proxy_network), starts before the app, and accepts only
+# socket_proxy_attach_to's hostname; point the app at
+# tcp://<socket_proxy_name>:2375.
+socket_proxy_network_mode: container
+socket_proxy_network: "{{ socket_proxy_attach_to }}"
+
+# socket_proxy_allow
 # maps HTTP methods to path regexes, e.g. {GET: /containers/json}. Patterns are
 # anchored and matched against the path alone; methods left out are denied.
 # Use [.] rather than \. so the quadlet's Environment= line has no backslash.

@@ -108,6 +108,9 @@ pfsense_dns_hosts:
       - host: dashboard
         domain: "{{ pfsense_dns_default_domain }}"
         description: Dashboard
+      - host: dozzle
+        domain: "{{ pfsense_dns_default_domain }}"
+        description: Dozzle
       - host: go2rtc
         domain: "{{ pfsense_dns_default_domain }}"
         description: go2rtc

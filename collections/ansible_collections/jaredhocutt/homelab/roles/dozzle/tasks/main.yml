@@ -1,0 +1,78 @@
+---
+# tasks file for jaredhocutt.homelab.dozzle
+
+- name: Pull container images
+  containers.podman.podman_image:
+    name: "{{ item.image }}:{{ item.image_tag }}"
+    state: present
+  become: true
+  loop:
+    - image: "{{ dozzle_image }}"
+      image_tag: "{{ dozzle_image_tag }}"
+
+- name: Create network
+  containers.podman.podman_network:
+    name: "{{ dozzle_name }}"
+    driver: bridge
+    disable_dns: false
+    opt:
+      isolate: "true"
+    quadlet_file_mode: "0600"
+    state: quadlet
+  become: true
+
+- name: Attach traefik to proxy network
+  ansible.builtin.include_role:
+    name: jaredhocutt.homelab.traefik
+    tasks_from: attach
+  vars:
+    traefik_attach_network: "{{ dozzle_traefik_network }}"
+  when: dozzle_traefik_enable
+
+- name: Create volumes
+  containers.podman.podman_volume:
+    name: "{{ item.name }}"
+    quadlet_options: "{{ item.options | default(omit) }}"
+    quadlet_file_mode: "0600"
+    state: quadlet
+  become: true
+  loop: "{{ dozzle_volumes_combined }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Create secrets
+  containers.podman.podman_secret:
+    name: "{{ item.key }}"
+    data: "{{ item.value }}"
+    state: present
+  notify: Restart {{ dozzle_name }}
+  become: true
+  no_log: true
+  loop: "{{ dozzle_secrets_combined | dict2items }}"
+
+- name: Create dozzle container
+  containers.podman.podman_container:
+    name: "{{ dozzle_name }}"
+    image: "{{ dozzle_image }}:{{ dozzle_image_tag }}"
+    network:
+      - "{{ dozzle_name }}.network"
+      - "{{ dozzle_traefik_enable | ternary(dozzle_traefik_network ~ '.network', omit) }}"
+    env: "{{ lookup('jaredhocutt.homelab.container_config', 'env') }}"
+    secrets: "{{ lookup('jaredhocutt.homelab.container_config', 'secrets') }}"
+    volumes: "{{ lookup('jaredhocutt.homelab.container_config', 'volumes') }}"
+    labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
+    quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
+    publish: "{{ dozzle_traefik_enable | ternary(omit, dozzle_ports) }}"
+    healthcheck_interval: 15s
+    healthcheck_retries: 3
+    healthcheck_start_period: 20s
+    healthcheck_timeout: 10s
+    healthcheck: CMD /dozzle healthcheck
+    healthcheck_failure_action: kill
+    quadlet_file_mode: "0600"
+    state: quadlet
+  notify: Restart {{ dozzle_name }}
+  become: true
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers

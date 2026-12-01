@@ -1,0 +1,46 @@
+---
+# yamllint disable rule:line-length
+
+dozzle_image_tag: v11.6.0  # skopeo list-tags docker://docker.io/amir20/dozzle | jq -r '.Tags[] | select(test("^v[0-9\\.]+$"))'
+
+dozzle_container_env:
+  DOZZLE_AUTH_PROVIDER: oidc
+  DOZZLE_AUTH_OIDC_ISSUER: "{{ lookup('jaredhocutt.homelab.bws', 'dozzle_oidc_issuer_url') }}"
+  DOZZLE_AUTH_OIDC_NAME: Hocutt SSO
+  # Authentik only returns a custom scope's claims when the client asks for it,
+  # and Dozzle asks for openid, profile and email unless told otherwise.
+  DOZZLE_AUTH_OIDC_SCOPES: dozzle_roles
+  # Roles from Authentik are read only at login, so expire sessions to pick up
+  # group changes.
+  DOZZLE_AUTH_TTL: 8h
+  DOZZLE_HOSTNAME: apps
+  DOZZLE_NO_ANALYTICS: "true"
+  # check-image-tags tracks updates, so skip Dozzle's registry and release checks.
+  DOZZLE_IMAGE_CHECK_MODE: "off"
+  DOZZLE_RELEASE_CHECK_MODE: manual
+
+dozzle_secrets:
+  dozzle_oidc_client_id: "{{ lookup('jaredhocutt.homelab.bws', 'dozzle_oidc_client_id') }}"
+  dozzle_oidc_client_secret: "{{ lookup('jaredhocutt.homelab.bws', 'dozzle_oidc_client_secret') }}"
+dozzle_container_secrets:
+  - dozzle_oidc_client_id,type=env,target=DOZZLE_AUTH_OIDC_CLIENT_ID
+  - dozzle_oidc_client_secret,type=env,target=DOZZLE_AUTH_OIDC_CLIENT_SECRET
+
+# Dozzle exits when it can't reach the API, so its proxy runs in bridge mode on
+# the dozzle network rather than in Dozzle's network namespace.
+dozzle_docker_host: tcp://socket-proxy-dozzle:2375
+
+# On a first deploy Dozzle starts before its proxy exists and exits. Restarting
+# every 5s keeps it under systemd's start limit (5 starts in 10s) until the
+# proxy is up.
+dozzle_container_quadlet_options:
+  - |
+    [Service]
+    RestartSec=5
+
+# Only the read-only calls Dozzle makes with actions and shell off: host info,
+# container list/inspect/logs/stats and events, plus the container and volume
+# sizes behind its disk view.
+socket_proxy_dozzle_allow:
+  GET: (/v1[.][0-9]+)?/(_ping|version|info|events|system/df|containers/json|containers/[^/]+/(json|logs|stats))
+  HEAD: (/v1[.][0-9]+)?/_ping

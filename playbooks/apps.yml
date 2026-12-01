@@ -99,6 +99,21 @@
         name: jaredhocutt.homelab.convertx
       tags: [convertx]
 
+    - name: Install dozzle
+      ansible.builtin.import_role:
+        name: jaredhocutt.homelab.dozzle
+      tags: [dozzle]
+
+    - name: Install dozzle socket proxy
+      ansible.builtin.import_role:
+        name: jaredhocutt.homelab.socket_proxy
+      vars:
+        socket_proxy_name: socket-proxy-dozzle
+        socket_proxy_attach_to: dozzle
+        socket_proxy_network_mode: bridge
+        socket_proxy_allow: "{{ socket_proxy_dozzle_allow }}"
+      tags: [socket_proxy, dozzle]
+
     - name: Install glance
       ansible.builtin.import_role:
         name: jaredhocutt.homelab.glance
