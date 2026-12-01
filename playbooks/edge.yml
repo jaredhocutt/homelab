@@ -4,6 +4,9 @@
   hosts: edge
   connection: local
   gather_facts: false
+  vars:
+    # Runs on the control node, so host_vars' interpreter path (for the droplet) doesn't apply
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
   environment:
     CLOUDFLARE_TOKEN: "{{ lookup('jaredhocutt.homelab.bws', 'cloudflare_token') }}"
     DIGITALOCEAN_TOKEN: "{{ lookup('jaredhocutt.homelab.bws', 'digitalocean_token') }}"
