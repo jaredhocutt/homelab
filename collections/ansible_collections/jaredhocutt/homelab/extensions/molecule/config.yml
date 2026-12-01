@@ -2,7 +2,10 @@
 driver:
   name: podman
 platforms:
-  - name: instance
+  # Podman container names are global, so a fixed name lets two scenarios
+  # running at once share (and destroy) one container. Name it per scenario.
+  - name: instance-${MOLECULE_SCENARIO_NAME}
+    hostname: instance
     image: registry.fedoraproject.org/fedora-toolbox:43
     dockerfile: ../Dockerfile.j2
     systemd: always
