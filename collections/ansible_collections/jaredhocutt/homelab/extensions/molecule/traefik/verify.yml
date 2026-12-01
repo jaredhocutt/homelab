@@ -42,6 +42,7 @@
           # TLS on the entrypoint without a resolver, so routers use the default certificate
           - "'--entrypoints.websecure.http.tls=true' in (container_quadlet.content | b64decode)"
           - "'certresolver' not in (container_quadlet.content | b64decode | lower)"
+          - "'--accesslog.fields.queryparameters.defaultmode=drop' in (container_quadlet.content | b64decode)"
 
     - name: Get certs volume info
       containers.podman.podman_volume_info:

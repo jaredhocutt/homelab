@@ -18,12 +18,14 @@ traefik_command_defaults:
   - --providers.docker=true
   - --providers.docker.endpoint={{ traefik_docker_endpoint }}
   - --providers.docker.exposedbydefault=false
-  - --providers.docker.network={{ traefik_name }}
   # API & Dashboard
   - --api.dashboard=true
   # Observability
-  - --log.level={{ traefik_log_level | default('INFO') }}
+  - --log.level={{ traefik_log_level }}
   - --accesslog=true
+  # Query strings carry API keys and tokens (SABnzbd apikey, *arr
+  # access_token); the logged path keeps everything before the ?
+  - --accesslog.fields.queryparameters.defaultmode=drop
 
 ###############################################################################
 # Environment

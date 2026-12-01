@@ -41,6 +41,8 @@ traefik_authentik_enable: true
 traefik_authentik_outpost_url: "http://authentik-server:9000"
 traefik_authentik_forward_auth_address: "{{ traefik_authentik_outpost_url }}/outpost.goauthentik.io/auth/traefik"
 
+traefik_log_level: INFO
+
 traefik_command: []
 
 traefik_secrets: {}
