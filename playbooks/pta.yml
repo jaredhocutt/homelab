@@ -15,6 +15,15 @@
       ansible.builtin.import_role:
         name: jaredhocutt.homelab.traefik
       tags: [traefik]
+
+    - name: Install traefik socket proxy
+      ansible.builtin.import_role:
+        name: jaredhocutt.homelab.socket_proxy
+      vars:
+        socket_proxy_name: socket-proxy-traefik
+        socket_proxy_attach_to: traefik
+        socket_proxy_allow: "{{ socket_proxy_traefik_allow }}"
+      tags: [socket_proxy, traefik]
   tags: [foundation_apps]
 
 - name: Deploy and configure apps

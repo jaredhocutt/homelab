@@ -1,0 +1,10 @@
+---
+# handlers file for jaredhocutt.homelab.socket_proxy
+
+- name: Restart {{ socket_proxy_name }}
+  ansible.builtin.systemd:
+    name: "{{ socket_proxy_name }}.service"
+    state: restarted
+    enabled: true
+    daemon_reload: true
+  become: true

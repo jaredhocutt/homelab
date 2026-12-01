@@ -19,3 +19,10 @@ traefik_secrets:
 traefik_container_secrets:
   - traefik_letsencrypt_cloudflare_dns_api_key,type=env,target=CF_DNS_API_TOKEN
   - traefik_letsencrypt_cloudflare_zone_api_key,type=env,target=CF_ZONE_API_TOKEN
+
+traefik_docker_endpoint: tcp://127.0.0.1:2375
+
+# Only what the Docker provider calls
+socket_proxy_traefik_allow:
+  GET: (/v1[.][0-9]+)?/(_ping|version|containers/json|containers/[^/]+/json|events)
+  HEAD: (/v1[.][0-9]+)?/_ping

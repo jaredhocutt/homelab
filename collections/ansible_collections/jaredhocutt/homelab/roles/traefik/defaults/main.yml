@@ -15,6 +15,12 @@ traefik_ports:
   - 80:80
   - 443:443
 
+# Where the Docker provider reaches the Podman API for label routing. The role
+# mounts no socket: attach a socket_proxy instance and point this at it
+# (tcp://127.0.0.1:2375), or mount the host socket through
+# traefik_container_volumes.
+traefik_docker_endpoint: unix:///var/run/docker.sock
+
 # ACME default certificate (templates/tls.yaml.j2). When a resolver is set,
 # Traefik gets one certificate for the domain and *.domain from it and serves
 # that to every router, which don't request certificates of their own. Empty

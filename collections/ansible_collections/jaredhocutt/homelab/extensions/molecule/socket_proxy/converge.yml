@@ -1,0 +1,32 @@
+---
+- name: Converge
+  hosts: all
+  gather_facts: false
+  tasks:
+    # Stands in for an app such as traefik, whose network namespace the proxy
+    # joins; it has curl to call the proxy from inside that namespace
+    - name: Create consumer container
+      containers.podman.podman_container:
+        name: molecule-app
+        image: docker.io/curlimages/curl:latest
+        command: sleep infinity
+        quadlet_file_mode: "0600"
+        state: quadlet
+      become: true
+
+    - name: Start consumer container
+      ansible.builtin.systemd:
+        name: molecule-app.service
+        state: started
+        daemon_reload: true
+      become: true
+
+    - name: Include socket_proxy role
+      ansible.builtin.include_role:
+        name: jaredhocutt.homelab.socket_proxy
+      vars:
+        socket_proxy_name: socket-proxy-molecule
+        socket_proxy_attach_to: molecule-app
+        socket_proxy_allow:
+          GET: (/v1[.][0-9]+)?/(version|containers/json)
+          HEAD: /_ping

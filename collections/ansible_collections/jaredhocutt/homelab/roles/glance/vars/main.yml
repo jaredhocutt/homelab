@@ -33,7 +33,6 @@ glance_volumes_combined: >-
 
 glance_container_volumes_defaults:
   - "{{ glance_volume_config }}.volume:/app/config"
-  - /run/podman/podman.sock:/var/run/docker.sock:ro
 
 ###############################################################################
 # Container Labels

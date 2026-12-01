@@ -2,6 +2,10 @@
 - name: Converge
   hosts: all
   gather_facts: false
+  vars:
+    # A host without a socket_proxy instance mounts the socket directly
+    traefik_container_volumes:
+      - /run/podman/podman.sock:/var/run/docker.sock:Z
   tasks:
     - name: Include traefik role
       ansible.builtin.include_role:

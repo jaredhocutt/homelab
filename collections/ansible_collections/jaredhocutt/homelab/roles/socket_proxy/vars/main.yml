@@ -1,0 +1,58 @@
+---
+# vars file for jaredhocutt.homelab.socket_proxy
+
+###############################################################################
+# Environment
+###############################################################################
+
+socket_proxy_container_env_allow: >-
+  {{ dict(socket_proxy_allow.keys() | map('upper') | map('regex_replace', '^', 'SP_ALLOW_')
+  | zip(socket_proxy_allow.values())) }}
+
+# The watchdog stops the proxy when the host socket goes away, and the common
+# Restart=always brings it back. The image has no shell for a healthcheck.
+socket_proxy_container_env_defaults: >-
+  {{ {'SP_WATCHDOGINTERVAL': '30', 'SP_STOPONWATCHDOG': 'true'}
+  | combine(socket_proxy_container_env_allow) }}
+
+###############################################################################
+# Secrets
+###############################################################################
+
+socket_proxy_secrets_defaults: {}
+
+socket_proxy_secrets_combined: >-
+  {{ socket_proxy_secrets_defaults
+  | combine(socket_proxy_secrets, recursive=True) }}
+
+socket_proxy_container_secrets_defaults: []
+
+###############################################################################
+# Volumes
+###############################################################################
+
+socket_proxy_volumes_defaults: []
+
+socket_proxy_volumes_combined: >-
+  {{ socket_proxy_volumes_defaults
+  + socket_proxy_volumes }}
+
+socket_proxy_container_volumes_defaults:
+  - "{{ socket_proxy_podman_socket }}:/var/run/docker.sock"
+
+###############################################################################
+# Container Labels
+###############################################################################
+
+socket_proxy_container_labels_defaults: {}
+
+###############################################################################
+# Quadlet Options
+###############################################################################
+
+socket_proxy_quadlet_options_depends:
+  - |
+    [Unit]
+    Requires={{ socket_proxy_attach_to }}.service
+    After={{ socket_proxy_attach_to }}.service
+socket_proxy_container_quadlet_options_defaults: "{{ socket_proxy_quadlet_options_depends }}"

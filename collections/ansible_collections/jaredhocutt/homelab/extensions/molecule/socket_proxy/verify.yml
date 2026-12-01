@@ -1,0 +1,69 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  vars:
+    quadlet_path: /etc/containers/systemd/socket-proxy-molecule.container
+  tasks:
+    - name: Stat the socket-proxy quadlet file
+      ansible.builtin.stat:
+        path: "{{ quadlet_path }}"
+      register: quadlet
+
+    - name: Assert quadlet file was written
+      ansible.builtin.assert:
+        that:
+          - quadlet.stat.exists
+          - quadlet.stat.size > 0
+          - quadlet.stat.mode == "0600"
+
+    - name: Read quadlet contents
+      ansible.builtin.slurp:
+        src: "{{ quadlet_path }}"
+      register: quadlet_contents
+
+    - name: Assert the proxy joins the consumer and is locked down
+      ansible.builtin.assert:
+        that:
+          - "'docker.io/wollomatic/socket-proxy' in (quadlet_contents.content | b64decode)"
+          - "'Network=container:molecule-app' in (quadlet_contents.content | b64decode)"
+          - "'Requires=molecule-app.service' in (quadlet_contents.content | b64decode)"
+          - "'/run/podman/podman.sock:/var/run/docker.sock' in (quadlet_contents.content | b64decode)"
+          - "'ReadOnly=true' in (quadlet_contents.content | b64decode)"
+          - "'DropCapability=all' in (quadlet_contents.content | b64decode)"
+          - "'NoNewPrivileges=true' in (quadlet_contents.content | b64decode)"
+          - "'User=65534' in (quadlet_contents.content | b64decode)"
+          - "'SP_ALLOW_GET=' in (quadlet_contents.content | b64decode)"
+          - "'SP_ALLOW_HEAD=' in (quadlet_contents.content | b64decode)"
+
+    - name: Call allowed endpoints from the consumer
+      ansible.builtin.command:
+        cmd: >-
+          podman exec molecule-app curl -s -o /dev/null -w '%{http_code}'
+          {{ '-I' if item.method == 'HEAD' else '-X ' ~ item.method }}
+          http://127.0.0.1:2375{{ item.path }}
+      become: true
+      changed_when: false
+      register: proxy_allowed
+      retries: 5
+      delay: 2
+      until: proxy_allowed.stdout == '200'
+      loop:
+        - {method: HEAD, path: /_ping}
+        - {method: GET, path: /v1.41/version}
+        - {method: GET, path: "/containers/json?all=true"}
+
+    - name: Call denied endpoints from the consumer
+      ansible.builtin.command:
+        cmd: >-
+          podman exec molecule-app curl -s -o /dev/null -w '%{http_code}'
+          -X {{ item.method }} http://127.0.0.1:2375{{ item.path }}
+      become: true
+      changed_when: false
+      register: proxy_denied
+      # 403 for a path outside a method's allowlist, 405 for a method with none
+      failed_when: proxy_denied.stdout not in ['403', '405']
+      loop:
+        - {method: GET, path: /containers/molecule-app/json}
+        - {method: GET, path: /v1.41/images/json}
+        - {method: POST, path: /v1.41/containers/create}

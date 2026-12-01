@@ -16,6 +16,7 @@ traefik_command_defaults:
   - --providers.file.watch=true
   # Providers
   - --providers.docker=true
+  - --providers.docker.endpoint={{ traefik_docker_endpoint }}
   - --providers.docker.exposedbydefault=false
   - --providers.docker.network={{ traefik_name }}
   # API & Dashboard
@@ -57,7 +58,6 @@ traefik_volumes_combined: >-
   + traefik_volumes }}
 
 traefik_container_volumes_defaults:
-  - /run/podman/podman.sock:/var/run/docker.sock:Z
   - "{{ traefik_volume_certs }}.volume:/certs"
   - "{{ traefik_volume_dynamic }}.volume:/dynamic"
 

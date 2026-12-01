@@ -1,0 +1,28 @@
+---
+# defaults file for jaredhocutt.homelab.socket_proxy
+
+socket_proxy_name: socket-proxy
+
+socket_proxy_image: docker.io/wollomatic/socket-proxy
+socket_proxy_image_tag: "1"  # the image has no latest tag
+
+socket_proxy_secrets: {}
+socket_proxy_volumes: []
+
+socket_proxy_container_env: {}
+socket_proxy_container_secrets: []
+socket_proxy_container_volumes: []
+socket_proxy_container_labels: {}
+socket_proxy_container_quadlet_options: []
+
+socket_proxy_podman_socket: /run/podman/podman.sock
+
+# Group 0 reaches the host's rootful Podman socket (root:root 0660) without
+# running the proxy as root
+socket_proxy_user: "65534:0"
+
+# The proxy joins socket_proxy_attach_to's network namespace and listens on
+# 127.0.0.1:2375 there, so only that container reaches it. socket_proxy_allow
+# maps HTTP methods to path regexes, e.g. {GET: /containers/json}. Patterns are
+# anchored and matched against the path alone; methods left out are denied.
+# Use [.] rather than \. so the quadlet's Environment= line has no backslash.

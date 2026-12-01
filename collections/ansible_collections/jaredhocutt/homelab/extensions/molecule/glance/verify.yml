@@ -37,6 +37,7 @@
           - "'docker.io/glanceapp/glance' in (container_quadlet.content | b64decode)"
           - "'glance-config.volume:/app/config' in (container_quadlet.content | b64decode)"
           - "'8080:8080' in (container_quadlet.content | b64decode)"
+          - "'podman.sock' not in (container_quadlet.content | b64decode)"
 
     - name: Get config volume info
       containers.podman.podman_volume_info:

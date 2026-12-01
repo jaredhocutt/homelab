@@ -1,0 +1,4 @@
+---
+# yamllint disable rule:line-length
+
+socket_proxy_image_tag: 1.14.0  # skopeo list-tags docker://docker.io/wollomatic/socket-proxy | jq -r '.Tags[] | select(test("^[0-9\\.]+$"))'
