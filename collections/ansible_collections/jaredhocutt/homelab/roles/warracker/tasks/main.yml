@@ -89,6 +89,12 @@
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     publish: "{{ warracker_traefik_enable | ternary(omit, warracker_ports) }}"
+    healthcheck_interval: 30s
+    healthcheck_retries: 3
+    healthcheck_start_period: 30s
+    healthcheck_timeout: 10s
+    healthcheck: CMD-SHELL curl -fs http://127.0.0.1:5000/api/health > /dev/null && curl -fs http://localhost/api/health > /dev/null || exit 1
+    healthcheck_failure_action: kill
     quadlet_file_mode: "0600"
     state: quadlet
   notify: Restart {{ warracker_name }}

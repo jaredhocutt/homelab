@@ -65,6 +65,14 @@
     security_opt:
       - label=level:s0
     publish: "{{ calibre_web_automated_traefik_enable | ternary(omit, calibre_web_automated_ports) }}"
+    healthcheck_interval: 30s
+    healthcheck_retries: 3
+    healthcheck_start_period: 120s
+    healthcheck_timeout: 3s
+    healthcheck: >-
+      CMD-SHELL curl -fsL --connect-timeout 1 --max-time 2 http://localhost:8083/
+      || curl -fsL -k --connect-timeout 1 --max-time 2 https://localhost:8083/ || exit 1
+    healthcheck_failure_action: kill
     quadlet_file_mode: "0600"
     state: quadlet
   notify: Restart {{ calibre_web_automated_name }}

@@ -63,6 +63,12 @@
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     publish: "{{ uptime_kuma_traefik_enable | ternary(omit, uptime_kuma_ports) }}"
+    healthcheck_interval: 60s
+    healthcheck_retries: 5
+    healthcheck_start_period: 180s
+    healthcheck_timeout: 30s
+    healthcheck: CMD-SHELL extra/healthcheck
+    healthcheck_failure_action: kill
     quadlet_file_mode: "0600"
     state: quadlet
   notify: Restart {{ uptime_kuma_name }}

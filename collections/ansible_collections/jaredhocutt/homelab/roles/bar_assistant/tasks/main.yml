@@ -120,6 +120,12 @@
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     publish: "{{ bar_assistant_traefik_enable | ternary(omit, bar_assistant_ports) }}"
+    healthcheck_interval: 30s
+    healthcheck_retries: 3
+    healthcheck_start_period: 40s
+    healthcheck_timeout: 10s
+    healthcheck: CMD-SHELL php-fpm-healthcheck || exit 1
+    healthcheck_failure_action: kill
     quadlet_file_mode: "0600"
     state: quadlet
   notify: Restart {{ bar_assistant_name }}

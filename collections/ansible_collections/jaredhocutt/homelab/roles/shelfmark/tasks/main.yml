@@ -65,6 +65,12 @@
     security_opt:
       - label=level:s0
     publish: "{{ shelfmark_traefik_enable | ternary(omit, shelfmark_ports) }}"
+    healthcheck_interval: 30s
+    healthcheck_retries: 3
+    healthcheck_start_period: 90s
+    healthcheck_timeout: 10s
+    healthcheck: CMD-SHELL curl -fsS http://localhost:8084/api/health > /dev/null || exit 1
+    healthcheck_failure_action: kill
     quadlet_file_mode: "0600"
     state: quadlet
   notify: Restart {{ shelfmark_name }}

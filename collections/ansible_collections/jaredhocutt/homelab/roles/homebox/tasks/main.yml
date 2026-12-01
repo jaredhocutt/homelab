@@ -90,6 +90,12 @@
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     publish: "{{ homebox_traefik_enable | ternary(omit, homebox_ports) }}"
+    healthcheck_interval: 30s
+    healthcheck_retries: 3
+    healthcheck_start_period: 5s
+    healthcheck_timeout: 5s
+    healthcheck: CMD wget --no-verbose --tries=1 -O - http://localhost:7745/api/v1/status
+    healthcheck_failure_action: kill
     quadlet_file_mode: "0600"
     state: quadlet
   notify: Restart {{ homebox_name }}

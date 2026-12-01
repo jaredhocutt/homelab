@@ -132,6 +132,12 @@
     labels: "{{ lookup('jaredhocutt.homelab.container_config', 'labels') }}"
     quadlet_options: "{{ lookup('jaredhocutt.homelab.container_config', 'quadlet_options') }}"
     publish: "{{ tracearr_traefik_enable | ternary(omit, tracearr_ports) }}"
+    healthcheck_interval: 30s
+    healthcheck_retries: 3
+    healthcheck_start_period: 5s
+    healthcheck_timeout: 10s
+    healthcheck: CMD-SHELL wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/health || exit 1
+    healthcheck_failure_action: kill
     quadlet_file_mode: "0600"
     state: quadlet
   notify: Restart {{ tracearr_name }}
