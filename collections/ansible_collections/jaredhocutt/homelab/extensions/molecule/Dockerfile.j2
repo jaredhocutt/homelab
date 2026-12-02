@@ -2,7 +2,9 @@
 FROM {{ item.image }}
 
 # Keep systemd host-like, but skip units that expect a real booted machine.
-RUN dnf --assumeyes install /usr/bin/python3-config systemd \
+# podman and podman-tui are what the podman role installs in prepare; baking
+# them into the image (built once, then cached) saves that download every run.
+RUN dnf --assumeyes install /usr/bin/python3-config systemd podman podman-tui \
   && systemctl --root=/ set-default multi-user.target \
   && systemctl --root=/ disable \
        getty.target \

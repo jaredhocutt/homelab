@@ -13,6 +13,13 @@ platforms:
     privileged: true
     capabilities:
       - SYS_ADMIN
+    # Shared image cache, kept between runs and shared by every scenario. The
+    # nested Podman reads it as an additional image store, and prepare.yml's
+    # pull wrapper (files/podman-pull-cache) pulls into it. Delete the volume,
+    # with no instance running, to drop old images or re-pull moving tags:
+    #   podman volume rm molecule-image-cache
+    volumes:
+      - molecule-image-cache:/usr/lib/containers/storage
 provisioner:
   name: ansible
   playbooks:

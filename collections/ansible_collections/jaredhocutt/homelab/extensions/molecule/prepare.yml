@@ -10,3 +10,26 @@
     - name: Run podman role
       ansible.builtin.include_role:
         name: jaredhocutt.homelab.podman
+
+    # Molecule only: pull into the shared image cache, retrying stalled
+    # downloads. See files/podman-pull-cache.
+    - name: Install the image cache configs
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: /etc/containers/{{ item }}
+        owner: root
+        group: root
+        mode: "0644"
+      become: true
+      loop:
+        - storage-molecule-cache.conf
+        - containers-molecule-pull.conf
+
+    - name: Install the podman pull wrapper
+      ansible.builtin.copy:
+        src: podman-pull-cache
+        dest: /usr/local/bin/podman
+        owner: root
+        group: root
+        mode: "0755"
+      become: true

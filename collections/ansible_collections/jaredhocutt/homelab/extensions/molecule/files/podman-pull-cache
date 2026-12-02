@@ -1,0 +1,113 @@
+#!/bin/bash
+# Molecule only: installed as /usr/local/bin/podman in test instances by
+# ../prepare.yml, ahead of /usr/bin/podman on PATH. Every command except
+# `podman pull` / `podman image pull` passes straight through.
+#
+# Pulls go into the shared image cache instead of the instance's own store:
+# the molecule-image-cache volume, mounted at /usr/lib/containers/storage, which
+# Podman already reads as an additional image store. Every instance mounts the
+# same volume, so each image is downloaded once and later runs skip the pull.
+#
+# On a Podman machine, a download can stall forever in gvproxy while the
+# registry has already sent the data, and podman pull has no read timeout. So a
+# pull that reads less than 64 KiB in MOLECULE_PULL_STALL_SECONDS (default 60)
+# is killed and retried, up to MOLECULE_PULL_ATTEMPTS (default 5) attempts.
+# Layers that finished are kept, so a retry resumes with the next layer.
+#
+# The stalls come with load: three instances pulling at once, six layers each,
+# stalled almost every large pull. So pulls take a lock on the shared volume,
+# one instance at a time, and download at most three layers at once
+# (containers-molecule-pull.conf). An image another instance pulled meanwhile
+# then costs only a manifest check.
+#
+# Each attempt is logged to /var/log/molecule-pull.log.
+
+set -u
+
+if [[ ${1:-} == pull ]]; then
+  shift
+elif [[ ${1:-} == image && ${2:-} == pull ]]; then
+  shift 2
+else
+  exec /usr/bin/podman "$@"
+fi
+
+stall_seconds=${MOLECULE_PULL_STALL_SECONDS:-60}
+attempts=${MOLECULE_PULL_ATTEMPTS:-5}
+interval=5
+min_progress=65536
+log=/var/log/molecule-pull.log
+
+# A separate storage.conf whose graphroot is the cache, and a separate libpod
+# tmpdir, so this podman doesn't share state with the instance's own.
+export CONTAINERS_STORAGE_CONF=/etc/containers/storage-molecule-cache.conf
+export CONTAINERS_CONF_OVERRIDE=/etc/containers/containers-molecule-pull.conf
+
+# flock works across instances: they share the kernel and the lock file's inode.
+exec {lock_fd}>/usr/lib/containers/storage/molecule-pull.lock
+lock_start=$SECONDS
+flock "$lock_fd"
+if ((SECONDS - lock_start > 0)); then
+  echo "$(date -Is) waited $((SECONDS - lock_start))s for another instance's pull: pull $*" >>"$log"
+fi
+
+mkdir -p /var/tmp/molecule-pull
+
+read_bytes() {
+  awk '/^rchar:/ {print $2}' "/proc/$1/io" 2>/dev/null || echo 0
+}
+
+# Only the successful attempt's output reaches stdout: a stalled attempt can
+# print the image ID before it's killed, and callers such as podman_image read
+# stdout as the ID.
+out=$(mktemp)
+trap 'rm -f "$out"' EXIT
+
+for ((attempt = 1; attempt <= attempts; attempt++)); do
+  start=$SECONDS
+  /usr/bin/podman --tmpdir /run/libpod-molecule-cache pull "$@" >"$out" &
+  pid=$!
+  last=$(read_bytes "$pid")
+  idle=0
+  stalled=false
+  while kill -0 "$pid" 2>/dev/null; do
+    sleep "$interval"
+    now=$(read_bytes "$pid")
+    if ((now - last >= min_progress)); then
+      last=$now
+      idle=0
+    else
+      idle=$((idle + interval))
+    fi
+    if ((idle >= stall_seconds)); then
+      stalled=true
+      kill "$pid" 2>/dev/null
+      for _ in 1 2 3 4 5 6 7 8 9 10; do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 1
+      done
+      kill -9 "$pid" 2>/dev/null
+      break
+    fi
+  done
+  wait "$pid"
+  rc=$?
+  rm -rf /var/tmp/molecule-pull/*
+
+  if $stalled; then
+    result="stalled for ${stall_seconds}s"
+  else
+    result="rc=$rc"
+  fi
+  echo "$(date -Is) attempt $attempt/$attempts $result after $((SECONDS - start))s: pull $*" >>"$log"
+
+  if ! $stalled && ((rc == 0)); then
+    cat "$out"
+    exit 0
+  fi
+  echo "podman-pull-cache: attempt $attempt/$attempts: $result" >&2
+  ((attempt < attempts)) && sleep $((attempt * 2))
+done
+
+echo "podman-pull-cache: giving up after $attempts attempts: pull $*" >&2
+exit 125
