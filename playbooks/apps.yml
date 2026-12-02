@@ -188,21 +188,6 @@
         name: jaredhocutt.homelab.open_webui
       tags: [open_webui]
 
-    - name: Install palworld
-      ansible.builtin.import_role:
-        name: jaredhocutt.homelab.palworld
-      tags: [palworld]
-
-    - name: Install palworld newt
-      ansible.builtin.import_role:
-        name: jaredhocutt.homelab.newt
-      vars:
-        newt_name: newt-palworld
-        newt_attach_to: palworld
-        newt_secrets: "{{ newt_palworld_secrets }}"
-        newt_container_secrets: "{{ newt_palworld_container_secrets }}"
-      tags: [newt, palworld]
-
     - name: Install pangolin_cli
       ansible.builtin.import_role:
         name: jaredhocutt.homelab.pangolin_cli

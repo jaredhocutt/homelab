@@ -117,9 +117,3 @@ digitalocean_firewall_pangolin_inbound_rules:
       addresses:
         - "0.0.0.0/0"
         - "::/0"
-  - protocol: udp
-    ports: "8211"
-    sources:
-      addresses:
-        - "0.0.0.0/0"
-        - "::/0"
