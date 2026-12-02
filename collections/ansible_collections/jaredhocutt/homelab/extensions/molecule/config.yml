@@ -1,4 +1,10 @@
 ---
+# Molecule's prerun force-reinstalls this collection into ~/.ansible/collections
+# on every run, so two runs started together delete each other's copy and one
+# fails. Nothing reads that copy: playbooks load the in-tree collections through
+# collections_path below, and the collection has no requirements files or
+# galaxy.yml dependencies for the prerun to install.
+prerun: false
 driver:
   name: podman
 platforms:
