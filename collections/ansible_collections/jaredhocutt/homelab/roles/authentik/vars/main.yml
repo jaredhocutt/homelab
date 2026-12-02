@@ -93,18 +93,23 @@ authentik_postgres_container_labels_defaults: {}
 # Quadlet Options
 ###############################################################################
 
-authentik_server_quadlet_options_depends:
+authentik_server_container_quadlet_options_defaults:
   - |
     [Unit]
     Requires={{ authentik_name }}-postgres.service
     After={{ authentik_name }}-postgres.service
-authentik_server_container_quadlet_options_defaults: "{{ authentik_server_quadlet_options_depends }}"
 
-authentik_worker_quadlet_options_depends:
+# authentik-server is the unit that starts and stops the whole app
+authentik_worker_container_quadlet_options_defaults:
   - |
     [Unit]
     Requires={{ authentik_name }}-postgres.service
     After={{ authentik_name }}-postgres.service
-authentik_worker_container_quadlet_options_defaults: "{{ authentik_worker_quadlet_options_depends }}"
+    PartOf={{ authentik_name }}-server.service
+    [Install]
+    WantedBy={{ authentik_name }}-server.service
 
-authentik_postgres_container_quadlet_options_defaults: []
+authentik_postgres_container_quadlet_options_defaults:
+  - |
+    [Unit]
+    PartOf={{ authentik_name }}-server.service

@@ -78,11 +78,13 @@ warracker_postgres_container_labels_defaults: {}
 # Quadlet Options
 ###############################################################################
 
-warracker_quadlet_options_depends:
+warracker_container_quadlet_options_defaults:
   - |
     [Unit]
     Requires={{ warracker_name }}-postgres.service
     After={{ warracker_name }}-postgres.service
-warracker_container_quadlet_options_defaults: "{{ warracker_quadlet_options_depends }}"
 
-warracker_postgres_container_quadlet_options_defaults: []
+warracker_postgres_container_quadlet_options_defaults:
+  - |
+    [Unit]
+    PartOf={{ warracker_name }}.service

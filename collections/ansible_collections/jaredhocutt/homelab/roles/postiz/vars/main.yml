@@ -157,7 +157,7 @@ postiz_temporal_elasticsearch_container_labels_defaults: {}
 # Quadlet Options
 ###############################################################################
 
-postiz_quadlet_options_depends:
+postiz_container_quadlet_options_defaults:
   - |
     [Unit]
     Requires={{ postiz_name }}-postgres.service
@@ -166,21 +166,31 @@ postiz_quadlet_options_depends:
     After={{ postiz_name }}-postgres.service
     After={{ postiz_name }}-redis.service
     After={{ postiz_name }}-temporal.service
-postiz_container_quadlet_options_defaults: "{{ postiz_quadlet_options_depends }}"
 
-postiz_postgres_container_quadlet_options_defaults: []
+postiz_postgres_container_quadlet_options_defaults:
+  - |
+    [Unit]
+    PartOf={{ postiz_name }}.service
 
-postiz_redis_container_quadlet_options_defaults: []
+postiz_redis_container_quadlet_options_defaults:
+  - |
+    [Unit]
+    PartOf={{ postiz_name }}.service
 
-postiz_temporal_quadlet_options_depends:
+postiz_temporal_container_quadlet_options_defaults:
   - |
     [Unit]
     Requires={{ postiz_name }}-temporal-postgres.service
     Requires={{ postiz_name }}-temporal-elasticsearch.service
     After={{ postiz_name }}-temporal-postgres.service
     After={{ postiz_name }}-temporal-elasticsearch.service
-postiz_temporal_container_quadlet_options_defaults: "{{ postiz_temporal_quadlet_options_depends }}"
 
-postiz_temporal_postgres_container_quadlet_options_defaults: []
+postiz_temporal_postgres_container_quadlet_options_defaults:
+  - |
+    [Unit]
+    PartOf={{ postiz_name }}.service
 
-postiz_temporal_elasticsearch_container_quadlet_options_defaults: []
+postiz_temporal_elasticsearch_container_quadlet_options_defaults:
+  - |
+    [Unit]
+    PartOf={{ postiz_name }}.service

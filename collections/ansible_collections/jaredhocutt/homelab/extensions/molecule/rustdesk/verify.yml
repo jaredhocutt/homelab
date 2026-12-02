@@ -45,7 +45,6 @@
           - "'rustdesk-data.volume:/root' in (hbbs_quadlet.content | b64decode)"
           - "'Exec=hbbs' in (hbbs_quadlet.content | b64decode)"
           - "'Requires=rustdesk-hbbr.service' in (hbbs_quadlet.content | b64decode)"
-          - "'WantedBy=rustdesk-hbbr.service' in (hbbs_quadlet.content | b64decode)"
 
     - name: Read hbbr container quadlet contents
       ansible.builtin.slurp:
@@ -62,6 +61,7 @@
           - "'rustdesk-data.volume:/root' in (hbbr_quadlet.content | b64decode)"
           - "'Exec=hbbr' in (hbbr_quadlet.content | b64decode)"
           - "'Environment=KEY=_' in (hbbr_quadlet.content | b64decode)"
+          - "'PartOf=rustdesk-hbbs.service' in (hbbr_quadlet.content | b64decode)"
 
     - name: Destroy rustdesk
       ansible.builtin.include_role:

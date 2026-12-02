@@ -58,11 +58,13 @@ profilarr_parser_container_labels_defaults: {}
 # Quadlet Options
 ###############################################################################
 
-profilarr_quadlet_options_depends:
+profilarr_container_quadlet_options_defaults:
   - |
     [Unit]
     Requires={{ profilarr_name }}-parser.service
     After={{ profilarr_name }}-parser.service
-profilarr_container_quadlet_options_defaults: "{{ profilarr_quadlet_options_depends }}"
 
-profilarr_parser_container_quadlet_options_defaults: []
+profilarr_parser_container_quadlet_options_defaults:
+  - |
+    [Unit]
+    PartOf={{ profilarr_name }}.service

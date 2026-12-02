@@ -91,15 +91,20 @@ karakeep_meilisearch_container_labels_defaults: {}
 # Quadlet Options
 ###############################################################################
 
-karakeep_quadlet_options_depends:
+karakeep_container_quadlet_options_defaults:
   - |
     [Unit]
     Requires={{ karakeep_name }}-browserless.service
     Requires={{ karakeep_name }}-meilisearch.service
     After={{ karakeep_name }}-browserless.service
     After={{ karakeep_name }}-meilisearch.service
-karakeep_container_quadlet_options_defaults: "{{ karakeep_quadlet_options_depends }}"
 
-karakeep_browserless_container_quadlet_options_defaults: []
+karakeep_browserless_container_quadlet_options_defaults:
+  - |
+    [Unit]
+    PartOf={{ karakeep_name }}.service
 
-karakeep_meilisearch_container_quadlet_options_defaults: []
+karakeep_meilisearch_container_quadlet_options_defaults:
+  - |
+    [Unit]
+    PartOf={{ karakeep_name }}.service

@@ -100,24 +100,28 @@ bar_assistant_meilisearch_container_labels_defaults: >-
 # Quadlet Options
 ###############################################################################
 
-bar_assistant_quadlet_options_depends:
+bar_assistant_container_quadlet_options_defaults:
   - |
     [Unit]
     Requires={{ bar_assistant_name }}-redis.service
     Requires={{ bar_assistant_name }}-meilisearch.service
     After={{ bar_assistant_name }}-redis.service
     After={{ bar_assistant_name }}-meilisearch.service
-bar_assistant_container_quadlet_options_defaults: "{{ bar_assistant_quadlet_options_depends }}"
 
-bar_assistant_salt_rim_quadlet_options_depends:
+bar_assistant_salt_rim_container_quadlet_options_defaults:
   - |
     [Unit]
     Requires={{ bar_assistant_name }}.service
     After={{ bar_assistant_name }}.service
     [Install]
     WantedBy={{ bar_assistant_name }}.service
-bar_assistant_salt_rim_container_quadlet_options_defaults: "{{ bar_assistant_salt_rim_quadlet_options_depends }}"
 
-bar_assistant_redis_container_quadlet_options_defaults: []
+bar_assistant_redis_container_quadlet_options_defaults:
+  - |
+    [Unit]
+    PartOf={{ bar_assistant_name }}.service
 
-bar_assistant_meilisearch_container_quadlet_options_defaults: []
+bar_assistant_meilisearch_container_quadlet_options_defaults:
+  - |
+    [Unit]
+    PartOf={{ bar_assistant_name }}.service

@@ -82,7 +82,7 @@ pangolin_traefik_container_labels_defaults: {}
 
 pangolin_container_quadlet_options_defaults: []
 
-pangolin_gerbil_quadlet_options_depends:
+pangolin_gerbil_container_quadlet_options_defaults:
   - |
     [Unit]
     Requires={{ pangolin_name }}.service
@@ -90,14 +90,11 @@ pangolin_gerbil_quadlet_options_depends:
     [Install]
     WantedBy={{ pangolin_name }}.service
 
-pangolin_gerbil_container_quadlet_options_defaults: "{{ pangolin_gerbil_quadlet_options_depends }}"
 
-pangolin_traefik_quadlet_options_depends:
+pangolin_traefik_container_quadlet_options_defaults:
   - |
     [Unit]
     Requires={{ pangolin_name }}-gerbil.service
     After={{ pangolin_name }}-gerbil.service
     [Install]
     WantedBy={{ pangolin_name }}-gerbil.service
-
-pangolin_traefik_container_quadlet_options_defaults: "{{ pangolin_traefik_quadlet_options_depends }}"
